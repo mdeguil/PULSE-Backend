@@ -10,36 +10,37 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "metrique")
+@Table(name = "metric")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Metrique {
+public class Metric {
 
+    /** Assigned id (e.g. met-001), not generated. */
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private String idIndicateur;
+    private String metricId;
 
     @Column(nullable = false)
     private String userId;
 
     @Column(nullable = false)
-    private LocalDate debutPeriode;
+    private LocalDate periodStart;
 
     @Column(nullable = false)
-    private LocalDate finPeriode;
+    private LocalDate periodEnd;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private TypeMetrique typeIndicateur;
+    private TypeMetrique metricType;
 
     @Column(nullable = false)
-    private String libelle;
+    private String label;
+
+    /** "value" is a reserved word in some SQL dialects. */
+    @Column(name = "metric_value", nullable = false)
+    private double value;
 
     @Column(nullable = false)
-    private double valeur;
-
-    @Column(nullable = false)
-    private String unite;
+    private String unit;
 }
