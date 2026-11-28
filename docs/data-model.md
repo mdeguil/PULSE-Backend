@@ -94,11 +94,12 @@ erDiagram
   specs** (RG-PREF-02..04, RG-ADM-04, HAC-DATA-001), kept exactly as-is (`ACTIVITE`, `QUOTIDIEN`, `MATIN`, `FICHE`, …).
   Entity classes, fields, tables and columns are in English.
 - Table names are set explicitly with `@Table(name = ...)`; column names follow Spring Boot's default naming strategy (camelCase → snake_case).
+- Repositories (`.../repository/`) extend `JpaRepository<Entity, String>`, one per entity.
 - "Required" below means `@Column(nullable = false)` (database constraint only — no Bean Validation annotations yet).
 
 ## Entities
 
-### Challenge — table `challenge`
+### Challenge — table `challenge` — `ChallengeRepository`
 
 A challenge that users can join.
 
@@ -115,7 +116,7 @@ A challenge that users can join.
 | `status` | `StatutDefi` | yes | |
 | `createdBy` | String | yes | external user id of the creator |
 
-### Participation — table `participation`
+### Participation — table `participation` — `ParticipationRepository`
 
 A user's enrolment in a challenge.
 
@@ -128,7 +129,7 @@ A user's enrolment in a challenge.
 | `progressValue` | double | yes | progress towards the challenge target |
 | `status` | `StatutParticipation` | yes | |
 
-### Goal — table `goal`
+### Goal — table `goal` — `GoalRepository`
 
 A personal goal set by a user.
 
@@ -145,7 +146,7 @@ A personal goal set by a user.
 | `startDate` | LocalDate | no | |
 | `endDate` | LocalDate | no | |
 
-### Metric — table `metric`
+### Metric — table `metric` — `MetricRepository`
 
 An aggregated indicator computed for a user over a period.
 
@@ -160,7 +161,7 @@ An aggregated indicator computed for a user over a period.
 | `value` | double | yes | column `metric_value` (`value` is reserved in some SQL dialects) |
 | `unit` | String | yes | |
 
-### Content — table `content`
+### Content — table `content` — `ContentRepository`
 
 Editorial content (article, sheet, tip).
 
@@ -175,7 +176,7 @@ Editorial content (article, sheet, tip).
 | `updatedAt` | LocalDateTime | yes | last update |
 | `authorId` | String | yes | external user id of the author |
 
-### Preference — table `preference`
+### Preference — table `preference` — `PreferenceRepository`
 
 A user's settings. One row per user.
 
