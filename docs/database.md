@@ -24,9 +24,7 @@
 
 ## Fixtures
 
-_TODO:_ fixtures will be written later from HAC-DATA-001 (the dataset itself is not stored in the repository).
-
-- PULSE fixtures: preferences, goals, challenges, participations, metrics, contents.
+- PULSE fixtures: the HAC-DATA-001 preferences, goals, challenges, participations, metrics and contents are loaded
+  by the `INSERT` part of `db/pulse.sql` / `db/pulse-supabase.sql` (decision D5). Both files must stay in sync.
 - Simulator fixtures (`Mock/`): users and demo credentials — never stored in PULSE.
-- Fixtures must keep the ids referenced by the acceptance scenarios (`chl-001`, `chl-004`, `pref-001`, …) — see `acceptance-scenarios.md`.
-- Mechanism (`data.sql`, `CommandLineRunner` + JSON, …): `decisions.md` D5.
+- Fixtures keep the ids referenced by the acceptance scenarios (`chl-001`, `chl-004`, `pref-001`, …) — see `acceptance-scenarios.md`.
