@@ -1,92 +1,99 @@
-# PULSE V1 — backend API
+# PULSE Backend — communication avec l'API d'authentification
 
-Spring Boot 4.2 (Java 17, Maven) REST API for PULSE V1 – Coach & Challenges.
-Project documentation: [`../docs/README.md`](../docs/README.md).
+## Rôle du backend
 
-## Prerequisites
+Le backend Java PULSE sert de relais entre le client et la Mock API HAC. Il ne
+vérifie pas lui-même les mots de passe et ne se connecte pas à Supabase :
+la Mock API reçoit les identifiants, interroge la table `utilisateur` et
+retourne le résultat. Les secrets Supabase restent configurés côté Mock API.
 
-- JDK 17 or later (`java -version`). Maven is not needed: use the wrapper (`mvnw` / `mvnw.cmd`).
-- A PostgreSQL database with the PULSE schema: run [`../db/pulse-supabase.sql`](../db/pulse-supabase.sql) once in
-  Supabase → SQL Editor (or [`../db/pulse.sql`](../db/pulse.sql) on a local PostgreSQL).
-  **The application never creates or alters tables** (`ddl-auto=validate`): it refuses to start if the entities do not
-  match the schema.
-- The authentication service, or its simulator (`../Mock/`), reachable over HTTP.
+## Parcours d'authentification
 
-## Configuration
+1. Le client envoie `POST /api/v1/auth/login` au backend PULSE avec un JSON
+   contenant `email` et `password`.
+2. `AuthController` transmet la requête à `AuthApiClient`, qui appelle
+   `POST /api/v1/auth/login` sur la Mock API.
+3. Le backend relaie au client le statut HTTP et le corps JSON de la réponse.
+   En cas de succès, celui-ci contient notamment `accessToken`, `tokenType`
+   et `expiresIn`. En cas d'échec, le code et le message d'erreur de l'API
+   sont conservés.
+4. Pour consulter l'identité, le client envoie
+   `GET /api/v1/auth/me` au backend avec
+   `Authorization: Bearer <accessToken>`. PULSE transmet cet en-tête à la
+   Mock API et relaie sa réponse.
 
-Everything comes from environment variables, or from a `pulse/.env` file (git-ignored, `KEY=value` lines).
-Never commit real values.
+Le backend ne stocke pas le jeton et ne remplace pas l'authentification de
+l'API amont. Le jeton de démonstration est actuellement au format
+`demo-token-<userId>`.
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `DB_URL` | built from the 3 below | full JDBC URL, e.g. `jdbc:postgresql://<host>:5432/postgres?sslmode=require` |
-| `DB_HOST` / `DB_PORT` / `DB_NAME` | `localhost` / `5432` / `pulse` | used when `DB_URL` is not set |
-| `DB_USERNAME` / `DB_PASSWORD` | — (required) | database credentials |
-| `DB_SCHEMA` | `public` | schema that holds the PULSE tables |
-| `AUTH_BASE_URL` | `http://localhost:8081` | base URL of the auth service / simulator |
-| `AUTH_ME_PATH` | `/api/v1/auth/me` | identity endpoint called with the bearer token |
-| `AUTH_CONNECT_TIMEOUT` / `AUTH_READ_TIMEOUT` | `2s` / `3s` | auth service timeouts (beyond them → 503) |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:3000` | origins of the React front, comma-separated |
-| `SERVER_PORT` | `8080` | HTTP port |
+## Adresse de l'API amont
 
-## Run
+L'URL de base est configurée par la propriété Spring
+`pulse.auth-api.base-url`, définie à partir de la variable
+`PULSE_AUTH_API_BASE_URL`. Elle ne doit contenir que l'origine de l'API;
+les chemins `/api/v1/auth/login` et `/api/v1/auth/me` sont ajoutés par le
+client HTTP.
 
-From this folder (`pulse/`):
+- **Exécution locale hors Docker** : la valeur par défaut est
+  `http://localhost:5000`. La Mock API doit être lancée et accessible sur ce
+  port avant d'essayer de se connecter.
+- **Mock API dans Docker, PULSE sur l'hôte** : utiliser
+  `http://localhost:5000`, qui est la valeur par défaut. Le Compose de la Mock
+  API ne démarre que celle-ci; le backend PULSE doit être lancé séparément.
+- **Déploiement séparé** : définir `PULSE_AUTH_API_BASE_URL` à l'URL de la
+  Mock API joignable depuis l'environnement où tourne PULSE.
 
-```bash
-./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
-./mvnw test                     # unit + web-layer tests, no database needed
-./mvnw clean package            # build target/pulse-backend-0.0.1-SNAPSHOT.jar
+Dans un conteneur, `localhost` désigne ce même conteneur. Ne pas configurer
+`http://localhost:5000` pour joindre un autre conteneur; utiliser une adresse
+joignable depuis le conteneur, comme `http://host.docker.internal:5000` sous
+Docker Desktop, ou l'adresse réseau configurée pour le déploiement.
+
+## Démarrage et vérification
+
+La Mock API peut être démarrée seule avec Docker, depuis la racine du dépôt :
+
+```powershell
+docker compose -f Mock/docker/docker-compose.yml up --build -d
 ```
 
-`PulseBackendApplicationTests` (full context against the real database) runs only when `DB_URL` is set in the environment.
+Pour lancer le backend Java séparément, depuis le dossier `pulse` :
 
-Health check: `GET http://localhost:8080/actuator/health`.
-
-## Authentication
-
-Every `/api/v1/**` request needs `Authorization: Bearer <accessToken>` (token issued by the auth service).
-For each request the backend calls `GET <AUTH_BASE_URL><AUTH_ME_PATH>` and takes the `userId` and `role` from the
-response. A `userId` sent by the front is never used.
-
-```bash
-curl -H "Authorization: Bearer <accessToken>" http://localhost:8080/api/v1/me/goals
+```powershell
+$env:PULSE_AUTH_API_BASE_URL = "http://localhost:5000"
+.\mvnw.cmd spring-boot:run
 ```
 
-## Endpoints
+Le client appelle PULSE sur `http://localhost:8080`; la Mock API est
+accessible depuis l'hôte sur `http://localhost:5000`. Pour lancer PULSE dans
+un conteneur séparé, configurez `PULSE_AUTH_API_BASE_URL` vers une adresse
+accessible depuis ce conteneur.
 
-| Role | Method | Path |
-|---|---|---|
-| any | GET | `/api/v1/me` (current identity) |
-| `USER` | GET, PUT | `/api/v1/me/preferences` |
-| `USER` | GET, POST | `/api/v1/me/goals` |
-| `USER` | GET, PUT | `/api/v1/me/goals/{goalId}` |
-| `USER` | PUT | `/api/v1/me/goals/{goalId}/progress` |
-| `USER` | POST | `/api/v1/me/goals/{goalId}/suspend`, `/api/v1/me/goals/{goalId}/close` |
-| `USER` | GET | `/api/v1/me/metrics` |
-| `USER` | GET | `/api/v1/challenges`, `/api/v1/challenges/{challengeId}` |
-| `USER` | POST | `/api/v1/challenges/{challengeId}/join`, `/api/v1/challenges/{challengeId}/leave` |
-| `FUNCTIONAL_ADMIN` | GET, POST | `/api/v1/admin/challenges` |
-| `FUNCTIONAL_ADMIN` | GET, PUT | `/api/v1/admin/challenges/{challengeId}` |
+Exemple de connexion au backend :
 
-Details and rules: [`../docs/api-conventions.md`](../docs/api-conventions.md), [`../docs/business-rules.md`](../docs/business-rules.md).
+```http
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
 
-## Errors
+{"email":"utilisateur@example.com","password":"mot-de-passe"}
+```
 
-Every error has the same body: `{ "code": "...", "message": "..." }` (plus `fields` for validation errors).
+Puis envoyer le jeton retourné lors de la vérification d'identité :
 
-| HTTP | `code` | When |
-|---|---|---|
-| 400 | `VALIDATION_ERROR` | invalid body or parameter |
-| 401 | `AUTH_INVALID_TOKEN` | missing or invalid token |
-| 403 | `AUTH_ACCOUNT_DISABLED`, `ACCESS_DENIED` | disabled account, role not allowed |
-| 404 | `NOT_FOUND` | unknown resource, or another user's resource |
-| 409 | `GOAL_NOT_MODIFIABLE`, `INVALID_STATUS_TRANSITION`, `CHALLENGE_NOT_JOINABLE`, `PARTICIPATION_NOT_ACTIVE`, `PARTICIPATION_ALREADY_ACTIVE`, `DATA_CONFLICT` | business rule violation |
-| 502 | `AUTH_INVALID_RESPONSE` | the auth service answered something unexpected |
-| 503 | `AUTH_SERVICE_UNAVAILABLE` | the auth service is down or unreachable |
+```http
+GET http://localhost:8080/api/v1/auth/me
+Authorization: Bearer demo-token-<userId>
+```
 
-## Code layout
+## Gestion des erreurs
 
-`src/main/java/com/pulse/backend/`: `controller` → `service` → `repository` → `entity`, with `dto` (request/response
-records), `auth/client` (the only HTTP client of the auth service), `security` (bearer token and role checks),
-`exception` (uniform errors), `config` (CORS, interceptor).
+Les réponses d'authentification de la Mock API, notamment `400`, `401`,
+`403` et `503`, sont relayées au client avec leur corps JSON. Si PULSE ne peut
+pas joindre l'API amont, il retourne `503 AUTH_SERVICE_UNAVAILABLE`. Une
+requête illisible ou sans les champs requis est rejetée avec
+`400 AUTH_BAD_REQUEST`.
+
+Le relais HTTP est implémenté dans
+`src/main/java/com/pulse/backend/controller/AuthController.java` et
+`src/main/java/com/pulse/backend/service/AuthApiClient.java`. La traduction
+des erreurs locales est dans
+`src/main/java/com/pulse/backend/controller/AuthApiExceptionHandler.java`.
