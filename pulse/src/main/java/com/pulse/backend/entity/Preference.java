@@ -17,29 +17,29 @@ import lombok.Setter;
 @AllArgsConstructor
 public class Preference {
 
+    /** Assigned id (e.g. pref-001), not generated. */
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private String idPreference;
+    private String preferenceId;
 
-    /** userId renvoyé par le service d'authentification (ex : usr-10027). */
+    /** userId returned by the auth service (e.g. usr-10027). */
     @Column(nullable = false, unique = true)
     private String userId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Categorie themePrioritaire;
+    private Categorie priorityTheme;
 
     @Column(nullable = false)
     private boolean notifications;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private FrequenceRappel frequenceRappel;
+    private FrequenceRappel reminderFrequency;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private MomentPrefere momentPrefere;
+    private MomentPrefere preferredTime;
 
     @Column(nullable = false)
-    private boolean participationDefis;
+    private boolean challengeParticipation;
 }

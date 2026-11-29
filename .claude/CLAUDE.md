@@ -74,7 +74,8 @@ From `pulse/`:
 - Required fields: `@Column(nullable = false)` on entities **and** Bean Validation on request DTOs.
 - No `User` entity: users come from the auth service and are referenced by a `String` `userId`, never a foreign key.
 - Status changes go through service methods that check allowed transitions (goals, participations).
-- Existing code still uses French names — target names are in `docs/data-model.md` ("Target English naming").
+- Entities use English names (`Challenge`, `Goal`, `Metric`, `Content`, …); enum classes still have French names
+  (`Categorie`, `StatutDefi`, …). Current names: `docs/data-model.md` (sections "Entities" and "Enums").
 
 ## Git
 

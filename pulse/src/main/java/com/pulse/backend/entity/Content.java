@@ -12,19 +12,19 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "contenu")
+@Table(name = "content")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Contenu {
+public class Content {
 
+    /** Assigned id (e.g. cnt-001), not generated. */
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private String idContenu;
+    private String contentId;
 
     @Column(nullable = false)
-    private String titre;
+    private String title;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -32,17 +32,19 @@ public class Contenu {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Categorie categorie;
+    private Categorie category;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private StatutContenu statut;
+    private StatutContenu status;
 
-    private LocalDateTime datePublication;
-
-    @Column(nullable = false)
-    private LocalDateTime dateMiseAJour;
+    /** Null until the content is published. */
+    private LocalDateTime publishedAt;
 
     @Column(nullable = false)
-    private String auteurId;
+    private LocalDateTime updatedAt;
+
+    /** External id of the author. */
+    @Column(nullable = false)
+    private String authorId;
 }
