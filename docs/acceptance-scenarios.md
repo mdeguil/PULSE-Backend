@@ -24,6 +24,32 @@ by an automated test where possible.
 Useful extra cases from HAC-BACKLOG-001: duplicate join on `chl-001` (Alex already `ACTIVE`, `part-001`) → refused / idempotent;
 `chl-003` (`UPCOMING`) → join refused; `goal-004` (`SUSPENDED`), `goal-006` / `goal-009` (`CLOSED`) → transition rules.
 
+## Automated coverage of the test book HAC-REC-001
+
+HAC-REC-001 (§8) lists 73 test cases `CT-*`. The backend ones are automated in `pulse/src/test/.../acceptance/`,
+with the HAC-DATA-001 records of `testdata/HacData` (copied from `db/pulse.sql`). Each test carries its case id in
+`@DisplayName`, so the Maven report reads like the book. Run them with `./mvnw test -Dtest='*Acceptance*'`.
+
+| Cases | Test class | Level |
+|---|---|---|
+| CT-PREF-01/02/03, CT-PROG-01/02/03/04/06 | `ProgressAndPreferenceAcceptanceTest` | service |
+| CT-GOAL-01/02/06/07/09/10/11/12/13 | `GoalAcceptanceTest` | service |
+| CT-CHAL-01/02/03/04/05/06/07/08/09/10/11/12 | `ChallengeAcceptanceTest` | service |
+| CT-ADM-01/02/04/05/06/07/09/10 | `AdminAcceptanceTest` | service |
+| CT-AUTH-09/10/11, CT-ADM-07, CT-PREF-06/07, CT-GOAL-05/13, CT-PROG-05 (metrics and summary) | `AccessControlAcceptanceWebTest` | web (real `AuthInterceptor`) |
+| CT-PREF-05, CT-GOAL-03/04/08, CT-ADM-03/04 | `ValidationAcceptanceWebTest` | web |
+| CT-CHAL-04/05/06/09, CT-SEC-02 | `ChallengeAndErrorAcceptanceWebTest` | web |
+| CT-ADM-08/11 | `AdminContentControllerWebTest`, `AdminContentServiceTest` | web / service |
+| CT-AUTH-07/09/13 (PULSE side: 401, 403, 503, invalid response of `/me`) | `AuthClientTest`, `AuthInterceptorWebTest` | client / web |
+
+Not automated in the backend, to run by hand during the campaign:
+
+- **Auth simulator** (`Mock/`): CT-AUTH-01 to 06, 08, 12 — login, credentials and the 503 trigger belong to the simulator;
+  CT-AUTH-14 and CT-QUAL-01 are code reviews.
+- **Front end**: screens, badges, empty states and responsive layout — CT-PREF-04, CT-GOAL-14, CT-CHAL-02 (display
+  part), CT-PROG-06 (screens; the API side is tested), CT-GEN-02/04, CT-SEC-04.
+- **Environment and repository**: CT-GEN-01/03, CT-SEC-01/03.
+
 ## Blocking conditions
 
 The version is rejected if any of these remains:
