@@ -13,6 +13,7 @@ import com.pulse.backend.repository.ParticipationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -28,6 +29,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -120,6 +122,35 @@ class ChallengeServiceTest {
 
         assertThat(response.status()).isEqualTo(StatutParticipation.LEFT);
         assertThat(active.getStatus()).isEqualTo(StatutParticipation.LEFT);
+    }
+
+    /** Decision D1: the LEFT participation is kept as history and a new ACTIVE one is created. */
+    @Test
+    void rejoiningAfterLeftCreatesANewParticipation() {
+        Challenge challenge = challenge("chl-002", StatutDefi.OPEN);
+        Participation left = participation(challenge, StatutParticipation.LEFT);
+        when(challengeRepository.findById("chl-002")).thenReturn(Optional.of(challenge));
+        when(participationRepository.findByChallengeChallengeIdAndUserIdAndStatus("chl-002", USER_ID,
+                StatutParticipation.ACTIVE)).thenReturn(Optional.empty());
+        // The LEFT participation is visible through every lookup, so reactivating it would be possible.
+        lenient().when(participationRepository.findByChallengeChallengeIdAndUserIdAndStatus("chl-002", USER_ID,
+                StatutParticipation.LEFT)).thenReturn(Optional.of(left));
+        lenient().when(participationRepository.findByUserId(USER_ID)).thenReturn(List.of(left));
+        lenient().when(participationRepository.findByChallengeChallengeId("chl-002")).thenReturn(List.of(left));
+        when(participationRepository.saveAndFlush(any(Participation.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        ChallengeService.JoinResult result = challengeService.join(USER_ID, "chl-002");
+
+        ArgumentCaptor<Participation> saved = ArgumentCaptor.forClass(Participation.class);
+        verify(participationRepository).saveAndFlush(saved.capture());
+        assertThat(saved.getValue()).isNotSameAs(left);
+        assertThat(saved.getValue().getParticipationId()).isNotEqualTo("part-001");
+        assertThat(saved.getValue().getStatus()).isEqualTo(StatutParticipation.ACTIVE);
+        assertThat(saved.getValue().getProgressValue()).isZero();
+        assertThat(result.created()).isTrue();
+        assertThat(left.getStatus()).isEqualTo(StatutParticipation.LEFT);
+        assertThat(left.getProgressValue()).isEqualTo(7800);
     }
 
     @Test
