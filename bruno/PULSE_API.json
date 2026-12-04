@@ -3448,6 +3448,316 @@
               }
             }
           ]
+        },
+        {
+          "type": "folder",
+          "name": "6 - progress and participations",
+          "filename": "6-progress",
+          "seq": 6,
+          "root": {
+            "meta": {
+              "name": "6 - progress and participations",
+              "seq": 6
+            }
+          },
+          "items": [
+            {
+              "type": "http",
+              "name": "200 - progress summary (user)",
+              "filename": "progress-200.bru",
+              "seq": 1,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/progress",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"summary has metrics, goals and participations\", function () {\n  expect(res.body.metrics).to.be.an(\"array\");\n  expect(res.body.goals).to.be.an(\"array\");\n  expect(res.body.participations).to.be.an(\"array\");\n});\n\ntest(\"one entry per metric type, missing ones are explicit (available: false)\", function () {\n  expect(res.body.metrics).to.have.lengthOf(6);\n  res.body.metrics.forEach(function (m) {\n    expect(m.available).to.be.a(\"boolean\");\n    if (!m.available) { expect(m.value).to.equal(null); }\n  });\n});",
+                "docs": "Run 1 - auth first (stores userToken). Alex Martin is the user logged in by '200 - login user'.",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - progress of Alex (seeded metrics)",
+              "filename": "progress-200-seed.bru",
+              "seq": 2,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/progress",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"Alex has WEEKLY_ACTIVE_DAYS and STREAK_DAYS, nothing for the other types\", function () {\n  var available = res.body.metrics.filter(function (m) { return m.available; })\n    .map(function (m) { return m.metricType; }).sort();\n  expect(available).to.eql([\"STREAK_DAYS\", \"WEEKLY_ACTIVE_DAYS\"]);\n});",
+                "docs": "Depends on the HAC-DATA-001 seed (met-001, met-002 for usr-10027). Fails if the data was changed.",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "401 - progress without token",
+              "filename": "progress-401.bru",
+              "seq": 3,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/progress",
+                "method": "GET",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 401",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_INVALID_TOKEN\", function () {\n  expect(res.body.code).to.equal(\"AUTH_INVALID_TOKEN\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "403 - admin refused on progress",
+              "filename": "progress-403.bru",
+              "seq": 4,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/progress",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 403",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with ACCESS_DENIED\", function () {\n  expect(res.body.code).to.equal(\"ACCESS_DENIED\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - my participations",
+              "filename": "participations-200.bru",
+              "seq": 5,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/participations",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"is a list\", function () { expect(res.body).to.be.an(\"array\"); });",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "403 - admin refused on participations",
+              "filename": "participations-403.bru",
+              "seq": 6,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/participations",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 403",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with ACCESS_DENIED\", function () {\n  expect(res.body.code).to.equal(\"ACCESS_DENIED\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "401 - participations without token",
+              "filename": "participations-401.bru",
+              "seq": 7,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/participations",
+                "method": "GET",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 401",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_INVALID_TOKEN\", function () {\n  expect(res.body.code).to.equal(\"AUTH_INVALID_TOKEN\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            }
+          ]
         }
       ]
     }
