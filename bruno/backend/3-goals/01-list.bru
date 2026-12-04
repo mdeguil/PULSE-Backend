@@ -1,0 +1,19 @@
+meta {
+  name: 200 - list goals
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{pulseBaseUrl}}/api/v1/me/goals
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{userToken}}
+}
+
+assert {
+  res.status: eq 200
+}

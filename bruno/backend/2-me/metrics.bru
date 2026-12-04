@@ -1,0 +1,23 @@
+meta {
+  name: 200 - metrics
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{pulseBaseUrl}}/api/v1/me/metrics
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{userToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("is a list", function () { expect(res.body).to.be.an("array"); });
+}

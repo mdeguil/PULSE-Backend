@@ -1,0 +1,38 @@
+meta {
+  name: 409 - closed goal not modifiable
+  type: http
+  seq: 10
+}
+
+put {
+  url: {{pulseBaseUrl}}/api/v1/me/goals/{{goalId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{userToken}}
+}
+
+body:json {
+  {
+    "category": "ACTIVITE",
+    "label": "Marcher 8000 pas par jour",
+    "targetValue": 8000,
+    "unit": "pas/jour",
+    "startDate": "2026-03-01",
+    "endDate": "2026-04-01"
+  }
+}
+
+assert {
+  res.status: eq 409
+}
+
+tests {
+  test("error body is {code, message} with GOAL_NOT_MODIFIABLE", function () {
+    expect(res.body.code).to.equal("GOAL_NOT_MODIFIABLE");
+    expect(res.body).to.have.property("message");
+    expect(Object.keys(res.body).sort()).to.eql(["code", "message"]);
+  });
+}

@@ -1,0 +1,19 @@
+meta {
+  name: 200 - get challenge
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{pulseBaseUrl}}/api/v1/admin/challenges/{{adminChallengeId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+}

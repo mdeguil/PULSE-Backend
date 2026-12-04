@@ -1,0 +1,36 @@
+meta {
+  name: 201 - create challenge
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{pulseBaseUrl}}/api/v1/admin/challenges
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "title": "Défi test Bruno",
+    "category": "ACTIVITE",
+    "description": "Défi créé par la collection Bruno",
+    "startDate": "2026-05-01",
+    "endDate": "2026-05-15",
+    "targetValue": 5000,
+    "unit": "pas/jour",
+    "status": "UPCOMING"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:post-response {
+  bru.setVar("adminChallengeId", res.body.challengeId);
+}

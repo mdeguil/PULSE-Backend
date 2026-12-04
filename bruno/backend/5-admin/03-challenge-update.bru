@@ -1,0 +1,32 @@
+meta {
+  name: 200 - update challenge
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{pulseBaseUrl}}/api/v1/admin/challenges/{{adminChallengeId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "title": "Défi test Bruno (modifié)",
+    "category": "ACTIVITE",
+    "description": "Défi créé par la collection Bruno",
+    "startDate": "2026-05-01",
+    "endDate": "2026-05-15",
+    "targetValue": 5000,
+    "unit": "pas/jour",
+    "status": "UPCOMING"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

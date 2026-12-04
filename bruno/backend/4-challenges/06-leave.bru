@@ -1,0 +1,19 @@
+meta {
+  name: 200 - leave chl-005
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{pulseBaseUrl}}/api/v1/challenges/chl-005/leave
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{userToken}}
+}
+
+assert {
+  res.status: eq 200
+}

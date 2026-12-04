@@ -1,0 +1,19 @@
+meta {
+  name: 403 - admin refused
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{pulseBaseUrl}}/api/v1/challenges
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminToken}}
+}
+
+assert {
+  res.status: eq 403
+}
