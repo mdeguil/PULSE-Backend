@@ -101,4 +101,13 @@ Same structure as the auth contract, for every error of the API:
 
 ## Documentation
 
-OpenAPI is part of the programme trajectory (HAC-TECH-001 §6) but not required for V1 — nice to have (springdoc).
+OpenAPI is part of the programme trajectory (HAC-TECH-001 §6); not required for V1 but provided with springdoc,
+generated from the controllers and DTOs so it never drifts from the code (`config/OpenApiConfig`).
+
+- Swagger UI: `http://localhost:8080/api/docs`, JSON document: `/api/docs/openapi.json`. Both are public (outside
+  `/api/v1`, so no token). Only PULSE's own `/api/v1/**` routes are documented: `/api/v1/auth/**` relays the auth
+  simulator (documented by HAC-API-001 and `auth-simulator.md`), and actuator is left out.
+- "Authorize" in Swagger UI takes the `accessToken` issued by the auth service login. Every documented route
+  documents `401` / `403` with the `ApiError` body.
+- The current user (`AuthenticatedUser`) comes from the token and never appears as a request parameter.
+- Switch it off with `API_DOCS_ENABLED=false` (e.g. if the jury environment must not expose it).
