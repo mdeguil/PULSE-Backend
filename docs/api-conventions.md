@@ -86,7 +86,7 @@ Same structure as the auth contract, for every error of the API:
 | Method | Path | Story | Notes |
 |---|---|---|---|
 | GET | `/api/v1/me/metrics` | US-PROG-01 | current user's metrics; empty list when none (implemented) |
-| GET | `/api/v1/me/progress` | US-PROG-01/02 | metrics + goals + participations; missing metrics returned as explicit empty entries, not errors (not implemented yet) |
+| GET | `/api/v1/me/progress` | US-PROG-01/02 | `{ metrics, goals, participations }`; `metrics` has one entry per `TypeMetrique` (latest period), a type without data is `{ metricType, available: false }` with `null` fields, never an error (implemented) |
 
 ### Administration — role `FUNCTIONAL_ADMIN`
 
