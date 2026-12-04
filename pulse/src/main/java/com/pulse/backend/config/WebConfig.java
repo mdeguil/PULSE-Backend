@@ -25,7 +25,11 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(authInterceptor).addPathPatterns("/api/v1/**");
+        // /api/v1/auth/** only relays login and token check to the auth service (docs/auth-simulator.md): login has no
+        // token yet, and /auth/me lets the auth service validate the bearer token itself.
+        registry.addInterceptor(authInterceptor)
+                .addPathPatterns("/api/v1/**")
+                .excludePathPatterns("/api/v1/auth/**");
     }
 
     @Override
