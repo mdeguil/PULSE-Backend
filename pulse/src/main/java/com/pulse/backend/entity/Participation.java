@@ -17,24 +17,24 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class Participation {
 
+    /** Assigned id (e.g. part-001), not generated. */
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private String idParticipation;
+    private String participationId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_defi", nullable = false)
-    private Defi defi;
+    @JoinColumn(name = "challenge_id", nullable = false)
+    private Challenge challenge;
 
     @Column(nullable = false)
     private String userId;
 
     @Column(nullable = false)
-    private LocalDateTime dateInscription;
+    private LocalDateTime joinedAt;
 
     @Column(nullable = false)
-    private double valeurProgression;
+    private double progressValue;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private StatutParticipation statutParticipation;
+    private StatutParticipation status;
 }

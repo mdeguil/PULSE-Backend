@@ -77,7 +77,7 @@ Same structure as the auth contract, for every error of the API:
 |---|---|---|---|
 | GET | `/api/v1/challenges` | US-CHAL-01 | all statuses, distinguished |
 | GET | `/api/v1/challenges/{challengeId}` | US-CHAL-02 | includes whether the current user can join |
-| POST | `/api/v1/challenges/{challengeId}/join` | US-CHAL-03 | `OPEN` only, no duplicate active participation, idempotent |
+| POST | `/api/v1/challenges/{challengeId}/join` | US-CHAL-03 | `OPEN` only, no duplicate active participation, idempotent (`201` created, `200` already active) |
 | POST | `/api/v1/challenges/{challengeId}/leave` | US-CHAL-05 | active participation → `LEFT` |
 | GET | `/api/v1/me/participations` | US-CHAL-04 | current user's participations + progress |
 
@@ -85,7 +85,8 @@ Same structure as the auth contract, for every error of the API:
 
 | Method | Path | Story | Notes |
 |---|---|---|---|
-| GET | `/api/v1/me/progress` | US-PROG-01/02 | metrics + goals + participations; missing metrics returned as explicit empty entries, not errors |
+| GET | `/api/v1/me/metrics` | US-PROG-01 | current user's metrics; empty list when none (implemented) |
+| GET | `/api/v1/me/progress` | US-PROG-01/02 | metrics + goals + participations; missing metrics returned as explicit empty entries, not errors (not implemented yet) |
 
 ### Administration — role `FUNCTIONAL_ADMIN`
 
