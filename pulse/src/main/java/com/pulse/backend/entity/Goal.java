@@ -11,45 +11,45 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "objectif")
+@Table(name = "goal")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Objectif {
+public class Goal {
 
+    /** Assigned id (e.g. goal-001), not generated. */
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private String idObjectif;
+    private String goalId;
 
-    /** Propriétaire de l'objectif (RG-GOAL-01). */
+    /** Owner of the goal (RG-GOAL-01). */
     @Column(nullable = false)
     private String userId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Categorie categorie;
+    private Categorie category;
 
     @Column(nullable = false)
-    private String libelle;
+    private String label;
 
-    /** Doit être strictement positive (RG-GOAL-02). */
+    /** Must be strictly positive (RG-GOAL-02). */
     @Column(nullable = false)
-    private double valeurCible;
+    private double targetValue;
 
-    /** Ne doit jamais être négative (RG-GOAL-08). */
+    /** Must never be negative (RG-GOAL-08). */
     @Column(nullable = false)
-    private double valeurActuelle;
+    private double currentValue;
 
     @Column(nullable = false)
-    private String unite;
+    private String unit;
 
-    /** ACTIVE à la création (RG-GOAL-03). */
+    /** ACTIVE on creation (RG-GOAL-03). */
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private StatutObjectif statut;
+    private StatutObjectif status;
 
-    private LocalDate dateDebut;
+    private LocalDate startDate;
 
-    private LocalDate dateFin;
+    private LocalDate endDate;
 }
