@@ -14,6 +14,7 @@ Status: **proposal** derived from HAC-API-001, HAC-ACC-001 and HAC-BACKLOG-001. 
 ## Security
 
 - Every endpoint except login requires `Authorization: Bearer <accessToken>` (token issued by the auth service).
+  `/api/v1/auth/**` is only relayed to the auth service (outside the token interceptor): login has no token yet, and `/auth/me` is validated by the auth service itself.
 - The backend resolves the identity by calling `GET /api/v1/auth/me` on the auth service (see `auth-simulator.md`).
 - **The current user always comes from the token, never from the request.** Personal resources live under `/api/v1/me/...`;
   no endpoint accepts a `userId` parameter for personal data (ACC-PREF-06, ACC-GOAL-09, ACC-PROG-03).
@@ -86,7 +87,7 @@ Same structure as the auth contract, for every error of the API:
 | Method | Path | Story | Notes |
 |---|---|---|---|
 | GET | `/api/v1/me/metrics` | US-PROG-01 | current user's metrics; empty list when none (implemented) |
-| GET | `/api/v1/me/progress` | US-PROG-01/02 | metrics + goals + participations; missing metrics returned as explicit empty entries, not errors (not implemented yet) |
+| GET | `/api/v1/me/progress` | US-PROG-01/02 | `{ metrics, goals, participations }`; `metrics` has one entry per `TypeMetrique` (latest period), a type without data is `{ metricType, available: false }` with `null` fields, never an error (implemented) |
 
 ### Administration — role `FUNCTIONAL_ADMIN`
 

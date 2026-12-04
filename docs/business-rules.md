@@ -71,9 +71,9 @@ stateDiagram-v2
 | ID | Rule | Enforced in |
 |---|---|---|
 | RG-PROG-01 | The progress summary is strictly personal. | `MetricService` (userId from token) |
-| RG-PROG-02 | It may combine the user's metrics, goals and challenge participations. | — |
-| RG-PROG-03 | Missing data is shown as an empty state / explicit indication, never as an error. | `MetricService.list` (empty list) |
-| RG-PROG-04 | No nominative ranking between employees. | — |
+| RG-PROG-02 | It may combine the user's metrics, goals and challenge participations. | `ProgressService` |
+| RG-PROG-03 | Missing data is shown as an empty state / explicit indication, never as an error. | `MetricService.list` (empty list), `ProgressService` (`available: false` entries) |
+| RG-PROG-04 | No nominative ranking between employees. | `ProgressService` (own data only) |
 
 ## Functional administration (`ADM`) — US-ADM-01..04
 
