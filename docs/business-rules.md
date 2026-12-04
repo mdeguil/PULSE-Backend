@@ -62,8 +62,8 @@ stateDiagram-v2
 | RG-CHAL-05 | A user can have only **one active participation** per challenge (repeating "join" must not create duplicates). | `ChallengeService.join` (idempotent) + index `uq_participation_active` |
 | RG-CHAL-06 | Participation states: `ACTIVE`, `LEFT`, `COMPLETED`. | `StatutParticipation` enum |
 | RG-CHAL-07 | Leaving a challenge sets the participation to `LEFT`. | `ChallengeService.leave` |
-| RG-CHAL-08 | The progress shown for a challenge is the connected user's. | `ChallengeResponse.myProgressValue` |
-| _(note)_ | A user whose participation is `LEFT` can join again while the challenge is `OPEN`. The squad chooses: new participation or reactivate the old one (see `decisions.md`). | — |
+| RG-CHAL-08 | The progress shown for a challenge is the connected user's. | `ChallengeResponse.myProgressValue`; `ParticipationService.listMine` (`/api/v1/me/participations`) |
+| _(note)_ | A user whose participation is `LEFT` can join again while the challenge is `OPEN`. The squad chooses: new participation or reactivate the old one (see `decisions.md`). | Decision D1: `ChallengeService.join` creates a new participation; the `LEFT` one stays in `/api/v1/me/participations` as history |
 | RG-CHAL-09 | **Referenced in HAC-BACKLOG-001 (US-CHAL-02/03) but not defined anywhere** — open question. | — |
 
 ## Progress (`PROG`) — US-PROG-01..02
