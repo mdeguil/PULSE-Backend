@@ -1,0 +1,30 @@
+meta {
+  name: 401 - wrong credentials
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{pulseBaseUrl}}/api/v1/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{userEmail}}",
+    "password": "wrong-password"
+  }
+}
+
+assert {
+  res.status: eq 401
+}
+
+tests {
+  test("error body is {code, message} with AUTH_INVALID_CREDENTIALS", function () {
+    expect(res.body.code).to.equal("AUTH_INVALID_CREDENTIALS");
+    expect(res.body).to.have.property("message");
+    expect(Object.keys(res.body).sort()).to.eql(["code", "message"]);
+  });
+}

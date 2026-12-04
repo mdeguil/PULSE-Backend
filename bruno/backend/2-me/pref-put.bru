@@ -1,0 +1,30 @@
+meta {
+  name: 200 - replace preferences
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{pulseBaseUrl}}/api/v1/me/preferences
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{userToken}}
+}
+
+body:json {
+  {
+    "priorityTheme": "SOMMEIL",
+    "notifications": true,
+    "reminderFrequency": "HEBDOMADAIRE",
+    "preferredTime": "SOIR",
+    "challengeParticipation": true
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.priorityTheme: eq SOMMEIL
+}

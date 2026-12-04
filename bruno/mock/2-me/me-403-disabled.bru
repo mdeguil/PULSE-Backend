@@ -1,0 +1,31 @@
+meta {
+  name: 403 - token of a disabled account
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{mockBaseUrl}}/api/v1/auth/me
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer demo-token-usr-10029
+}
+
+assert {
+  res.status: eq 403
+}
+
+tests {
+  test("error body is {code, message} with AUTH_ACCOUNT_DISABLED", function () {
+    expect(res.body.code).to.equal("AUTH_ACCOUNT_DISABLED");
+    expect(res.body).to.have.property("message");
+    expect(Object.keys(res.body).sort()).to.eql(["code", "message"]);
+  });
+}
+
+docs {
+  Uses the demo token of the disabled fixture user (usr-10029, Thomas Roy).
+}

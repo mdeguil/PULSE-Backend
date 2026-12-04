@@ -1,0 +1,27 @@
+meta {
+  name: 404 - unknown challenge
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{pulseBaseUrl}}/api/v1/challenges/chl-inexistant
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{userToken}}
+}
+
+assert {
+  res.status: eq 404
+}
+
+tests {
+  test("error body is {code, message} with NOT_FOUND", function () {
+    expect(res.body.code).to.equal("NOT_FOUND");
+    expect(res.body).to.have.property("message");
+    expect(Object.keys(res.body).sort()).to.eql(["code", "message"]);
+  });
+}

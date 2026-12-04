@@ -1,0 +1,19 @@
+meta {
+  name: 403 - admin cannot read preferences
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{pulseBaseUrl}}/api/v1/me/preferences
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminToken}}
+}
+
+assert {
+  res.status: eq 403
+}
