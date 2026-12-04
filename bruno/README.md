@@ -27,3 +27,19 @@ In Bruno: *Import Collection* → select `bruno/PULSE_API.json`, then choose the
 2. Run `backend` in order: the `1 - auth` folder logs in and stores the tokens
    (`userToken`, `adminToken`) used by the other requests.
 3. `200 or 201 - join open chl-005` accepts 200 (already joined) or 201 (first join).
+4. `backend/6 - progress and participations` covers `GET /api/v1/me/progress` and `GET /api/v1/me/participations`
+   (`200 - progress of Alex (seeded metrics)` depends on the HAC-DATA-001 seed).
+
+## Starting the backend for the `backend` folder
+
+The backend needs the mock on port 5000 and a PostgreSQL database loaded with `db/pulse.sql`.
+Both auth URLs must point to the mock: `PULSE_AUTH_API_BASE_URL` is used by the login relay (`AuthApiClient`) and
+has no default value, `AUTH_BASE_URL` by the token check (`AuthClient`, default `http://localhost:8081`).
+PowerShell, from `pulse/`:
+
+```powershell
+$env:PULSE_AUTH_API_BASE_URL = "http://localhost:5000"
+$env:AUTH_BASE_URL = "http://localhost:5000"
+$env:DB_USERNAME = "<user>"; $env:DB_PASSWORD = "<password>"
+.\mvnw.cmd spring-boot:run
+```
