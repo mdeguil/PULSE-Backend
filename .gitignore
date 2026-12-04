@@ -6,3 +6,6 @@
 
 # Reference specifications (internal documents, not published)
 docs/specs/
+
+# Maven build output (repo root)
+/target/

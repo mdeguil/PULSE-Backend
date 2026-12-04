@@ -1,0 +1,26 @@
+[
+  {
+    "user_id": "usr-10027",
+    "email": "alex.martin@demo.healthaicoach.fr",
+    "password_hash": "pbkdf2_sha256$100000$df011044e908efa41ac109fcd1ce2396$258d3cbea241d11acf5234778e02152fe3f541a916bce11ce258315336e67490",
+    "display_name": "Alex Martin",
+    "role": "USER",
+    "account_status": "ACTIVE"
+  },
+  {
+    "user_id": "usr-10029",
+    "email": "thomas.roy@demo.healthaicoach.fr",
+    "password_hash": "pbkdf2_sha256$100000$8fdb1fd9dd0ab02d44e586694874e82e$f9a88487b942bc9d9bcb94cf63549dff45b5edb2efcf7b556832e8b15ac17930",
+    "display_name": "Thomas Roy",
+    "role": "USER",
+    "account_status": "DISABLED"
+  },
+  {
+    "user_id": "adm-10001",
+    "email": "lea.bernard@demo.healthaicoach.fr",
+    "password_hash": "pbkdf2_sha256$100000$eef24559927d9068492daf3bcf9dd675$b08e8b1f887da916118bb98bbd6ebcb16892343d4cf2ab57086a67fc90b2de8a",
+    "display_name": "Léa Bernard",
+    "role": "FUNCTIONAL_ADMIN",
+    "account_status": "ACTIVE"
+  }
+]

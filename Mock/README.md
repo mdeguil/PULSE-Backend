@@ -1,20 +1,13 @@
 # API PULSE — démarrage et configuration
 
 Ce dossier contient la Mock API d'authentification HAC-API-001 v1.2. Elle
-consulte Supabase. Le backend Java PULSE est un service séparé et relaie les
+lit des fixtures locales. Le backend Java PULSE est un service séparé et relaie les
 appels d'authentification vers cette API.
 
 ## Démarrer la Mock API avec Docker
 
-Créer `Mock/.env` avec les identifiants du projet Supabase :
-
-```dotenv
-SUPABASE_URL=https://<projet>.supabase.co
-SUPABASE_SECRET_KEY=<cle-secrete-serveur>
-```
-
-`SUPABASE_SERVICE_ROLE_KEY` est accepté comme nom alternatif. Ne jamais
-utiliser la clé publishable/anon pour l'API serveur, ni committer ce fichier.
+Aucune configuration externe n'est nécessaire : les utilisateurs viennent de
+fixtures locales (`Mock/fixtures/users.json`), sans base de données.
 
 Depuis la racine du dépôt, construire et démarrer uniquement la Mock API :
 
@@ -52,17 +45,23 @@ de l'API amont est `http://localhost:5000`. Depuis un conteneur séparé, la
 configuration doit utiliser une adresse joignable depuis ce conteneur; son
 `localhost` ne pointe pas vers la Mock API.
 
-## Supabase et schéma existant
+## Fixtures utilisateurs
 
-La Mock API utilise uniquement la table existante `public.utilisateur` et les
-colonnes `user_id`, `email`, `password_hash`, `display_name`, `role` et
-`account_status`. Elle ne crée ni ne modifie aucune table ou colonne.
-Les utilisateurs doivent avoir un mot de passe PBKDF2 au format
-`pbkdf2_sha256$...`; les rôles/statuts attendus sont `USER` ou
-`FUNCTIONAL_ADMIN`, et `ACTIVE` ou `DISABLED`.
+Les utilisateurs sont lus dans `fixtures/users.json` et chargés en mémoire au
+démarrage. Chaque entrée contient `user_id`, `email`, `password_hash`,
+`display_name`, `role` (`USER` ou `FUNCTIONAL_ADMIN`) et `account_status`
+(`ACTIVE` ou `DISABLED`). Les mots de passe sont stockés hachés (PBKDF2,
+format `pbkdf2_sha256$...`), jamais en clair. Un autre fichier peut être
+indiqué avec `USERS_FIXTURES_PATH`.
 
-Les jetons démo sont de la forme `demo-token-<userId>` et ne sont pas stockés
-en base. Le backend Java ne reçoit pas les secrets Supabase.
+Pour tester le cas 403 sur `/me`, passer `account_status` à `DISABLED` dans le
+fichier puis redémarrer la Mock API.
+
+Les mots de passe de démo ne sont pas dans le dépôt : ils sont dans
+`fixtures/demo-passwords.local.txt` (ignoré par Git). Pour régénérer un hash :
+`python -c "import security; print(security.hash_password('<mot de passe>'))"`.
+
+Les jetons démo sont de la forme `demo-token-<userId>` et ne sont pas stockés.
 
 ## Développement sans Docker
 
