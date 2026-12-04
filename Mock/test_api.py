@@ -161,3 +161,12 @@ def test_default_fixtures_file_is_valid():
     assert {u["role"] for u in users} == {"USER", "FUNCTIONAL_ADMIN"}
     assert {u["account_status"] for u in users} == {"ACTIVE", "DISABLED"}
     assert all(u["password_hash"].startswith("pbkdf2_sha256$") for u in users)
+
+
+def test_default_fixtures_match_hac_data_users():
+    """The 6 HAC-DATA-001 demo accounts: 5 users (1 disabled) and 1 admin."""
+    by_id = {u["user_id"]: u for u in db.load_users(db.DEFAULT_FIXTURES_PATH)}
+    assert sorted(by_id) == ["adm-10001", "usr-10027", "usr-10028",
+                             "usr-10029", "usr-10030", "usr-10031"]
+    assert by_id["adm-10001"]["role"] == "FUNCTIONAL_ADMIN"
+    assert [u for u in by_id.values() if u["account_status"] == "DISABLED"] == [by_id["usr-10029"]]

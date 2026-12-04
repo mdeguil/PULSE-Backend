@@ -2,23 +2,47 @@
   {
     "user_id": "usr-10027",
     "email": "alex.martin@demo.healthaicoach.fr",
-    "password_hash": "pbkdf2_sha256$100000$df011044e908efa41ac109fcd1ce2396$258d3cbea241d11acf5234778e02152fe3f541a916bce11ce258315336e67490",
+    "password_hash": "pbkdf2_sha256$100000$4a00e89402406da9de2ea9db64179c73$37dda6067df4f134b3e2143227f92f9b76e2ca040e19767fc46caaa84f48a0ac",
     "display_name": "Alex Martin",
+    "role": "USER",
+    "account_status": "ACTIVE"
+  },
+  {
+    "user_id": "usr-10028",
+    "email": "samira.benali@demo.healthaicoach.fr",
+    "password_hash": "pbkdf2_sha256$100000$dbea0b8cf56a1c51b380363378d488ab$e3a6c127a6d33c6a8b11bea10c056ca0826795e9ea9bdca1b6dc979a63aea893",
+    "display_name": "Samira Benali",
     "role": "USER",
     "account_status": "ACTIVE"
   },
   {
     "user_id": "usr-10029",
     "email": "thomas.roy@demo.healthaicoach.fr",
-    "password_hash": "pbkdf2_sha256$100000$8fdb1fd9dd0ab02d44e586694874e82e$f9a88487b942bc9d9bcb94cf63549dff45b5edb2efcf7b556832e8b15ac17930",
+    "password_hash": "pbkdf2_sha256$100000$935405cabccf814648b69d3598e1a5b1$47334abcfa5af046ee0a444fcdeeaf7cd6a6a7470f969009ce0fbfee8ae47710",
     "display_name": "Thomas Roy",
     "role": "USER",
     "account_status": "DISABLED"
   },
   {
+    "user_id": "usr-10030",
+    "email": "chloe.nguyen@demo.healthaicoach.fr",
+    "password_hash": "pbkdf2_sha256$100000$945dee9651541db298e1f19aee96aa33$928d2c0494996774ff3a69f7a33911a65fd2b0e49cae000c5d322ec65b0ddaaa",
+    "display_name": "Chloé Nguyen",
+    "role": "USER",
+    "account_status": "ACTIVE"
+  },
+  {
+    "user_id": "usr-10031",
+    "email": "mehdi.laurent@demo.healthaicoach.fr",
+    "password_hash": "pbkdf2_sha256$100000$7039f77ac3266198d622cc6c98faea33$cfa754942276c8670eec854a9b8acf2746e8efdb0e66fba464bf945feaead366",
+    "display_name": "Mehdi Laurent",
+    "role": "USER",
+    "account_status": "ACTIVE"
+  },
+  {
     "user_id": "adm-10001",
     "email": "lea.bernard@demo.healthaicoach.fr",
-    "password_hash": "pbkdf2_sha256$100000$eef24559927d9068492daf3bcf9dd675$b08e8b1f887da916118bb98bbd6ebcb16892343d4cf2ab57086a67fc90b2de8a",
+    "password_hash": "pbkdf2_sha256$100000$948c10083c4f8161c02b91b359f2bf46$b4860f4374dcc93426f94e5ccbd8c93e2c69cd9b49ab61a3c88d9213c5541bcb",
     "display_name": "Léa Bernard",
     "role": "FUNCTIONAL_ADMIN",
     "account_status": "ACTIVE"
