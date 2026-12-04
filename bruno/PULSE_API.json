@@ -1,0 +1,3526 @@
+{
+  "name": "PULSE API",
+  "version": "1",
+  "items": [
+    {
+      "type": "folder",
+      "name": "mock",
+      "filename": "mock",
+      "seq": 1,
+      "root": {
+        "meta": {
+          "name": "mock",
+          "seq": 1
+        }
+      },
+      "items": [
+        {
+          "type": "folder",
+          "name": "1 - POST login",
+          "filename": "1-login",
+          "seq": 1,
+          "root": {
+            "meta": {
+              "name": "1 - POST login",
+              "seq": 1
+            }
+          },
+          "items": [
+            {
+              "type": "http",
+              "name": "200 - active user",
+              "filename": "login-200-user.bru",
+              "seq": 1,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+                },
+                "script": {
+                  "res": "bru.setVar(\"userToken\", res.body.accessToken);\nbru.setVar(\"userId\", res.body.userId);"
+                },
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.role",
+                    "value": "eq USER",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.accountStatus",
+                    "value": "eq ACTIVE",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.tokenType",
+                    "value": "eq Bearer",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.expiresIn",
+                    "value": "eq 3600",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"identity and token returned, never the password\", function () {\n  expect(res.body.accessToken).to.be.a(\"string\").and.not.empty;\n  expect(res.body.accessToken).to.equal(\"demo-token-\" + res.body.userId);\n  expect(res.body).to.not.have.property(\"password\");\n  expect(res.body).to.not.have.property(\"passwordHash\");\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - functional admin",
+              "filename": "login-200-admin.bru",
+              "seq": 2,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+                },
+                "script": {
+                  "res": "bru.setVar(\"adminToken\", res.body.accessToken);"
+                },
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.role",
+                    "value": "eq FUNCTIONAL_ADMIN",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - email is case-insensitive",
+              "filename": "login-200-email-case.bru",
+              "seq": 3,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"ALEX.MARTIN@DEMO.HEALTHAICOACH.FR\",\n  \"password\": \"{{userPassword}}\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "400 - empty body object",
+              "filename": "login-400-4.bru",
+              "seq": 4,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 400",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_BAD_REQUEST\", function () {\n  expect(res.body.code).to.equal(\"AUTH_BAD_REQUEST\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "400 - missing password",
+              "filename": "login-400-5.bru",
+              "seq": 5,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"{{userEmail}}\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 400",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_BAD_REQUEST\", function () {\n  expect(res.body.code).to.equal(\"AUTH_BAD_REQUEST\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "400 - missing email",
+              "filename": "login-400-6.bru",
+              "seq": 6,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"password\": \"x\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 400",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_BAD_REQUEST\", function () {\n  expect(res.body.code).to.equal(\"AUTH_BAD_REQUEST\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "400 - empty email",
+              "filename": "login-400-7.bru",
+              "seq": 7,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"\",\n  \"password\": \"x\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 400",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_BAD_REQUEST\", function () {\n  expect(res.body.code).to.equal(\"AUTH_BAD_REQUEST\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "400 - empty password",
+              "filename": "login-400-8.bru",
+              "seq": 8,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 400",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_BAD_REQUEST\", function () {\n  expect(res.body.code).to.equal(\"AUTH_BAD_REQUEST\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "400 - email is not a string",
+              "filename": "login-400-9.bru",
+              "seq": 9,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": 123,\n  \"password\": \"x\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 400",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_BAD_REQUEST\", function () {\n  expect(res.body.code).to.equal(\"AUTH_BAD_REQUEST\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "400 - unreadable JSON",
+              "filename": "login-400-bad-json.bru",
+              "seq": 10,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "not json at all"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 400",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_BAD_REQUEST\", function () {\n  expect(res.body.code).to.equal(\"AUTH_BAD_REQUEST\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "401 - wrong password",
+              "filename": "login-401-wrong-password.bru",
+              "seq": 11,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"wrong-password\"\n}"
+                },
+                "script": {
+                  "res": "bru.setVar(\"wrongPasswordBody\", JSON.stringify(res.body));"
+                },
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 401",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_INVALID_CREDENTIALS\", function () {\n  expect(res.body.code).to.equal(\"AUTH_INVALID_CREDENTIALS\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "401 - unknown email (same answer)",
+              "filename": "login-401-unknown-email.bru",
+              "seq": 12,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"inconnu@demo.healthaicoach.fr\",\n  \"password\": \"wrong-password\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 401",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"same body as a wrong password: no account enumeration\", function () {\n  expect(JSON.stringify(res.body)).to.equal(bru.getVar(\"wrongPasswordBody\"));\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "401 - injection attempt",
+              "filename": "login-401-injection.bru",
+              "seq": 13,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"' OR '1'='1' --\",\n  \"password\": \"x\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 401",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_INVALID_CREDENTIALS\", function () {\n  expect(res.body.code).to.equal(\"AUTH_INVALID_CREDENTIALS\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "403 - disabled account",
+              "filename": "login-403-disabled.bru",
+              "seq": 14,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"{{disabledEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 403",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_ACCOUNT_DISABLED\", function () {\n  expect(res.body.code).to.equal(\"AUTH_ACCOUNT_DISABLED\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "403 only when email AND password are correct.",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "401 - disabled account, wrong password",
+              "filename": "login-401-disabled-wrong-password.bru",
+              "seq": 15,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"{{disabledEmail}}\",\n  \"password\": \"wrong-password\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 401",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_INVALID_CREDENTIALS\", function () {\n  expect(res.body.code).to.equal(\"AUTH_INVALID_CREDENTIALS\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "No information leak: a disabled account with a wrong password is a plain 401.",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "folder",
+          "name": "2 - GET me",
+          "filename": "2-me",
+          "seq": 2,
+          "root": {
+            "meta": {
+              "name": "2 - GET me",
+              "seq": 2
+            }
+          },
+          "items": [
+            {
+              "type": "http",
+              "name": "200 - valid token",
+              "filename": "me-200.bru",
+              "seq": 1,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/me",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.role",
+                    "value": "eq USER",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"identity without token\", function () {\n  expect(res.body.userId).to.equal(bru.getVar(\"userId\"));\n  expect(res.body).to.not.have.property(\"accessToken\");\n});",
+                "docs": "Run 1-login/200 - active user first (stores userToken).",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - admin token",
+              "filename": "me-200-admin.bru",
+              "seq": 2,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/me",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.role",
+                    "value": "eq FUNCTIONAL_ADMIN",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "401 - no Authorization header",
+              "filename": "me-401-no-header.bru",
+              "seq": 3,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/me",
+                "method": "GET",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 401",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_INVALID_TOKEN\", function () {\n  expect(res.body.code).to.equal(\"AUTH_INVALID_TOKEN\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "401 - invalid token",
+              "filename": "me-401-bad-token.bru",
+              "seq": 4,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/me",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer faux",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 401",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_INVALID_TOKEN\", function () {\n  expect(res.body.code).to.equal(\"AUTH_INVALID_TOKEN\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "401 - demo token of an unknown user",
+              "filename": "me-401-unknown-user.bru",
+              "seq": 5,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/me",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer demo-token-inconnu",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 401",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_INVALID_TOKEN\", function () {\n  expect(res.body.code).to.equal(\"AUTH_INVALID_TOKEN\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "401 - wrong scheme (Basic)",
+              "filename": "me-401-wrong-scheme.bru",
+              "seq": 6,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/me",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Basic abc",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 401",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_INVALID_TOKEN\", function () {\n  expect(res.body.code).to.equal(\"AUTH_INVALID_TOKEN\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "403 - token of a disabled account",
+              "filename": "me-403-disabled.bru",
+              "seq": 7,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/me",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer demo-token-usr-10029",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 403",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_ACCOUNT_DISABLED\", function () {\n  expect(res.body.code).to.equal(\"AUTH_ACCOUNT_DISABLED\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "Uses the demo token of the disabled fixture user (usr-10029, Thomas Roy).",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "folder",
+          "name": "3 - 503 simulation",
+          "filename": "3-simulator",
+          "seq": 3,
+          "root": {
+            "meta": {
+              "name": "3 - 503 simulation",
+              "seq": 3
+            }
+          },
+          "items": [
+            {
+              "type": "http",
+              "name": "503 - header on login",
+              "filename": "503-header-login.bru",
+              "seq": 1,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [
+                  {
+                    "name": "X-Simulate-Unavailable",
+                    "value": "true",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 503",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_SERVICE_UNAVAILABLE\", function () {\n  expect(res.body.code).to.equal(\"AUTH_SERVICE_UNAVAILABLE\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "503 - header on me",
+              "filename": "503-header-me.bru",
+              "seq": 2,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/me",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "X-Simulate-Unavailable",
+                    "value": "true",
+                    "enabled": true
+                  },
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 503",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_SERVICE_UNAVAILABLE\", function () {\n  expect(res.body.code).to.equal(\"AUTH_SERVICE_UNAVAILABLE\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - read outage state",
+              "filename": "state-get.bru",
+              "seq": 3,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/simulator/unavailable",
+                "method": "GET",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.enabled",
+                    "value": "eq false",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - enable outage",
+              "filename": "toggle-on.bru",
+              "seq": 4,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/simulator/unavailable",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"enabled\": true\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.enabled",
+                    "value": "eq true",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "503 - login while outage is on",
+              "filename": "503-toggle-login.bru",
+              "seq": 5,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 503",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_SERVICE_UNAVAILABLE\", function () {\n  expect(res.body.code).to.equal(\"AUTH_SERVICE_UNAVAILABLE\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "503 - me while outage is on",
+              "filename": "503-toggle-me.bru",
+              "seq": 6,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/me",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 503",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_SERVICE_UNAVAILABLE\", function () {\n  expect(res.body.code).to.equal(\"AUTH_SERVICE_UNAVAILABLE\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - disable outage (always run last)",
+              "filename": "toggle-off.bru",
+              "seq": 7,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/simulator/unavailable",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"enabled\": false\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.enabled",
+                    "value": "eq false",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "Run this request even if an earlier one failed, otherwise the mock stays unavailable.",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - login works again",
+              "filename": "login-back-to-200.bru",
+              "seq": 8,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "400 - invalid toggle body",
+              "filename": "toggle-400.bru",
+              "seq": 9,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{mockBaseUrl}}/simulator/unavailable",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"enabled\": \"yes\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 400",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.code",
+                    "value": "eq SIMULATOR_BAD_REQUEST",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "folder",
+      "name": "backend",
+      "filename": "backend",
+      "seq": 2,
+      "root": {
+        "meta": {
+          "name": "backend",
+          "seq": 2
+        }
+      },
+      "items": [
+        {
+          "type": "folder",
+          "name": "1 - auth (relay to the mock)",
+          "filename": "1-auth",
+          "seq": 1,
+          "root": {
+            "meta": {
+              "name": "1 - auth (relay to the mock)",
+              "seq": 1
+            }
+          },
+          "items": [
+            {
+              "type": "http",
+              "name": "200 - login user",
+              "filename": "login-user.bru",
+              "seq": 1,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+                },
+                "script": {
+                  "res": "bru.setVar(\"userToken\", res.body.accessToken);"
+                },
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.role",
+                    "value": "eq USER",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - login admin",
+              "filename": "login-admin.bru",
+              "seq": 2,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+                },
+                "script": {
+                  "res": "bru.setVar(\"adminToken\", res.body.accessToken);"
+                },
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.role",
+                    "value": "eq FUNCTIONAL_ADMIN",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "401 - wrong credentials",
+              "filename": "login-401.bru",
+              "seq": 3,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"wrong-password\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 401",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_INVALID_CREDENTIALS\", function () {\n  expect(res.body.code).to.equal(\"AUTH_INVALID_CREDENTIALS\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "403 - disabled account",
+              "filename": "login-403.bru",
+              "seq": 4,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"email\": \"{{disabledEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 403",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with AUTH_ACCOUNT_DISABLED\", function () {\n  expect(res.body.code).to.equal(\"AUTH_ACCOUNT_DISABLED\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "400 - empty body",
+              "filename": "login-400.bru",
+              "seq": 5,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 400",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - auth/me relay",
+              "filename": "auth-me.bru",
+              "seq": 6,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/auth/me",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "folder",
+          "name": "2 - me, preferences, metrics",
+          "filename": "2-me",
+          "seq": 2,
+          "root": {
+            "meta": {
+              "name": "2 - me, preferences, metrics",
+              "seq": 2
+            }
+          },
+          "items": [
+            {
+              "type": "http",
+              "name": "200 - me (user)",
+              "filename": "me-user.bru",
+              "seq": 1,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - me (admin)",
+              "filename": "me-admin.bru",
+              "seq": 2,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "401 - me without token",
+              "filename": "me-401.bru",
+              "seq": 3,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me",
+                "method": "GET",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 401",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - get preferences",
+              "filename": "pref-get.bru",
+              "seq": 4,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/preferences",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - replace preferences",
+              "filename": "pref-put.bru",
+              "seq": 5,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/preferences",
+                "method": "PUT",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"priorityTheme\": \"SOMMEIL\",\n  \"notifications\": true,\n  \"reminderFrequency\": \"HEBDOMADAIRE\",\n  \"preferredTime\": \"SOIR\",\n  \"challengeParticipation\": true\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.priorityTheme",
+                    "value": "eq SOMMEIL",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "400 - invalid preferences",
+              "filename": "pref-put-400.bru",
+              "seq": 6,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/preferences",
+                "method": "PUT",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"priorityTheme\": \"INCONNU\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 400",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "403 - admin cannot read preferences",
+              "filename": "pref-admin-403.bru",
+              "seq": 7,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/preferences",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 403",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - metrics",
+              "filename": "metrics.bru",
+              "seq": 8,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/metrics",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"is a list\", function () { expect(res.body).to.be.an(\"array\"); });",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "folder",
+          "name": "3 - goals (run in order)",
+          "filename": "3-goals",
+          "seq": 3,
+          "root": {
+            "meta": {
+              "name": "3 - goals (run in order)",
+              "seq": 3
+            }
+          },
+          "items": [
+            {
+              "type": "http",
+              "name": "200 - list goals",
+              "filename": "01-list.bru",
+              "seq": 1,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/goals",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "201 - create goal",
+              "filename": "02-create.bru",
+              "seq": 2,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/goals",
+                "method": "POST",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"category\": \"ACTIVITE\",\n  \"label\": \"Marcher 8000 pas par jour\",\n  \"targetValue\": 8000,\n  \"unit\": \"pas/jour\",\n  \"startDate\": \"2026-03-01\",\n  \"endDate\": \"2026-04-01\"\n}"
+                },
+                "script": {
+                  "res": "bru.setVar(\"goalId\", res.body.goalId);"
+                },
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 201",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.status",
+                    "value": "eq ACTIVE",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "400 - target must be positive",
+              "filename": "03-create-400.bru",
+              "seq": 3,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/goals",
+                "method": "POST",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"category\": \"ACTIVITE\",\n  \"label\": \"Marcher 8000 pas par jour\",\n  \"targetValue\": 0,\n  \"unit\": \"pas/jour\",\n  \"startDate\": \"2026-03-01\",\n  \"endDate\": \"2026-04-01\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 400",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - get goal",
+              "filename": "04-get.bru",
+              "seq": 4,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/goals/{{goalId}}",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - update goal",
+              "filename": "05-update.bru",
+              "seq": 5,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/goals/{{goalId}}",
+                "method": "PUT",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"category\": \"ACTIVITE\",\n  \"label\": \"Marcher 9000 pas par jour\",\n  \"targetValue\": 9000,\n  \"unit\": \"pas/jour\",\n  \"startDate\": \"2026-03-01\",\n  \"endDate\": \"2026-04-01\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - update progress",
+              "filename": "06-progress.bru",
+              "seq": 6,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/goals/{{goalId}}/progress",
+                "method": "PUT",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"currentValue\": 4500\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "400 - negative progress",
+              "filename": "07-progress-400.bru",
+              "seq": 7,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/goals/{{goalId}}/progress",
+                "method": "PUT",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"currentValue\": -1\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 400",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - suspend",
+              "filename": "08-suspend.bru",
+              "seq": 8,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/goals/{{goalId}}/suspend",
+                "method": "POST",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.status",
+                    "value": "eq SUSPENDED",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - close",
+              "filename": "09-close.bru",
+              "seq": 9,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/goals/{{goalId}}/close",
+                "method": "POST",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  },
+                  {
+                    "name": "res.body.status",
+                    "value": "eq CLOSED",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "409 - closed goal not modifiable",
+              "filename": "10-update-closed.bru",
+              "seq": 10,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/goals/{{goalId}}",
+                "method": "PUT",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"category\": \"ACTIVITE\",\n  \"label\": \"Marcher 8000 pas par jour\",\n  \"targetValue\": 8000,\n  \"unit\": \"pas/jour\",\n  \"startDate\": \"2026-03-01\",\n  \"endDate\": \"2026-04-01\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 409",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with GOAL_NOT_MODIFIABLE\", function () {\n  expect(res.body.code).to.equal(\"GOAL_NOT_MODIFIABLE\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "404 - unknown goal",
+              "filename": "11-unknown.bru",
+              "seq": 11,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/goals/goal-inexistant",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 404",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with NOT_FOUND\", function () {\n  expect(res.body.code).to.equal(\"NOT_FOUND\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "403 - admin refused on /me/goals",
+              "filename": "12-admin-403.bru",
+              "seq": 12,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/goals",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 403",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "401 - no token",
+              "filename": "13-no-token.bru",
+              "seq": 13,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/me/goals",
+                "method": "GET",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 401",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "folder",
+          "name": "4 - challenges",
+          "filename": "4-challenges",
+          "seq": 4,
+          "root": {
+            "meta": {
+              "name": "4 - challenges",
+              "seq": 4
+            }
+          },
+          "items": [
+            {
+              "type": "http",
+              "name": "200 - list challenges",
+              "filename": "01-list.bru",
+              "seq": 1,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/challenges",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"is a list\", function () { expect(res.body).to.be.an(\"array\"); });",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - get chl-001",
+              "filename": "02-get.bru",
+              "seq": 2,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/challenges/chl-001",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "404 - unknown challenge",
+              "filename": "03-unknown.bru",
+              "seq": 3,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/challenges/chl-inexistant",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 404",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with NOT_FOUND\", function () {\n  expect(res.body.code).to.equal(\"NOT_FOUND\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "409 - join closed chl-004",
+              "filename": "04-join-closed.bru",
+              "seq": 4,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/challenges/chl-004/join",
+                "method": "POST",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 409",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with CHALLENGE_NOT_JOINABLE\", function () {\n  expect(res.body.code).to.equal(\"CHALLENGE_NOT_JOINABLE\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 or 201 - join open chl-005",
+              "filename": "05-join-open.bru",
+              "seq": 5,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/challenges/chl-005/join",
+                "method": "POST",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "in [200, 201]",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "201 on the first join, 200 if the participation is already active (idempotent).",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - leave chl-005",
+              "filename": "06-leave.bru",
+              "seq": 6,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/challenges/chl-005/leave",
+                "method": "POST",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "403 - admin refused",
+              "filename": "07-admin-403.bru",
+              "seq": 7,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/challenges",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 403",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "folder",
+          "name": "5 - admin",
+          "filename": "5-admin",
+          "seq": 5,
+          "root": {
+            "meta": {
+              "name": "5 - admin",
+              "seq": 5
+            }
+          },
+          "items": [
+            {
+              "type": "http",
+              "name": "200 - list challenges",
+              "filename": "01-challenges-list.bru",
+              "seq": 1,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/admin/challenges",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "201 - create challenge",
+              "filename": "02-challenge-create.bru",
+              "seq": 2,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/admin/challenges",
+                "method": "POST",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"title\": \"Défi test Bruno\",\n  \"category\": \"ACTIVITE\",\n  \"description\": \"Défi créé par la collection Bruno\",\n  \"startDate\": \"2026-05-01\",\n  \"endDate\": \"2026-05-15\",\n  \"targetValue\": 5000,\n  \"unit\": \"pas/jour\",\n  \"status\": \"UPCOMING\"\n}"
+                },
+                "script": {
+                  "res": "bru.setVar(\"adminChallengeId\", res.body.challengeId);"
+                },
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 201",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - update challenge",
+              "filename": "03-challenge-update.bru",
+              "seq": 3,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/admin/challenges/{{adminChallengeId}}",
+                "method": "PUT",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"title\": \"Défi test Bruno (modifié)\",\n  \"category\": \"ACTIVITE\",\n  \"description\": \"Défi créé par la collection Bruno\",\n  \"startDate\": \"2026-05-01\",\n  \"endDate\": \"2026-05-15\",\n  \"targetValue\": 5000,\n  \"unit\": \"pas/jour\",\n  \"status\": \"UPCOMING\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - get challenge",
+              "filename": "04-challenge-get.bru",
+              "seq": 4,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/admin/challenges/{{adminChallengeId}}",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "400 - invalid challenge",
+              "filename": "05-challenge-400.bru",
+              "seq": 5,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/admin/challenges",
+                "method": "POST",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"title\": \"Défi test Bruno\",\n  \"category\": \"ACTIVITE\",\n  \"description\": \"Défi créé par la collection Bruno\",\n  \"startDate\": \"2026-05-01\",\n  \"endDate\": \"2026-05-15\",\n  \"targetValue\": -1,\n  \"unit\": \"pas/jour\",\n  \"status\": \"UPCOMING\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 400",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "403 - user refused",
+              "filename": "06-challenges-user-403.bru",
+              "seq": 6,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/admin/challenges",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 403",
+                    "enabled": true
+                  }
+                ],
+                "tests": "test(\"error body is {code, message} with ACCESS_DENIED\", function () {\n  expect(res.body.code).to.equal(\"ACCESS_DENIED\");\n  expect(res.body).to.have.property(\"message\");\n  expect(Object.keys(res.body).sort()).to.eql([\"code\", \"message\"]);\n});",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "401 - no token",
+              "filename": "07-challenges-no-token.bru",
+              "seq": 7,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/admin/challenges",
+                "method": "GET",
+                "headers": [],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 401",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - list contents",
+              "filename": "08-contents-list.bru",
+              "seq": 8,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/admin/contents",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "201 - create content",
+              "filename": "09-content-create.bru",
+              "seq": 9,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/admin/contents",
+                "method": "POST",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"title\": \"Contenu test Bruno\",\n  \"type\": \"ARTICLE\",\n  \"category\": \"SOMMEIL\",\n  \"status\": \"DRAFT\"\n}"
+                },
+                "script": {
+                  "res": "bru.setVar(\"contentId\", res.body.contentId);"
+                },
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 201",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "200 - update content",
+              "filename": "10-content-update.bru",
+              "seq": 10,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/admin/contents/{{contentId}}",
+                "method": "PUT",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "json",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": [],
+                  "json": "{\n  \"title\": \"Contenu test Bruno\",\n  \"type\": \"ARTICLE\",\n  \"category\": \"SOMMEIL\",\n  \"status\": \"PUBLISHED\"\n}"
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 200",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            },
+            {
+              "type": "http",
+              "name": "403 - user refused",
+              "filename": "11-contents-user-403.bru",
+              "seq": 11,
+              "settings": {
+                "encodeUrl": true,
+                "timeout": 0
+              },
+              "tags": [],
+              "examples": [],
+              "request": {
+                "url": "{{pulseBaseUrl}}/api/v1/admin/contents",
+                "method": "GET",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{userToken}}",
+                    "enabled": true
+                  }
+                ],
+                "params": [],
+                "body": {
+                  "mode": "none",
+                  "formUrlEncoded": [],
+                  "multipartForm": [],
+                  "file": []
+                },
+                "script": {},
+                "vars": {},
+                "assertions": [
+                  {
+                    "name": "res.status",
+                    "value": "eq 403",
+                    "enabled": true
+                  }
+                ],
+                "tests": "",
+                "docs": "",
+                "auth": {
+                  "mode": "none"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "environments": [
+    {
+      "variables": [
+        {
+          "name": "mockBaseUrl",
+          "value": "http://localhost:5000",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "pulseBaseUrl",
+          "value": "http://localhost:8080",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "userEmail",
+          "value": "alex.martin@demo.healthaicoach.fr",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "disabledEmail",
+          "value": "thomas.roy@demo.healthaicoach.fr",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "adminEmail",
+          "value": "lea.bernard@demo.healthaicoach.fr",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "userPassword",
+          "value": "",
+          "enabled": true,
+          "secret": true,
+          "type": "text"
+        },
+        {
+          "name": "adminPassword",
+          "value": "",
+          "enabled": true,
+          "secret": true,
+          "type": "text"
+        }
+      ],
+      "name": "local"
+    }
+  ],
+  "brunoConfig": {
+    "version": "1",
+    "name": "PULSE API",
+    "type": "collection",
+    "ignore": [
+      "node_modules",
+      ".git"
+    ],
+    "size": 0,
+    "filesCount": 0,
+    "presets": {
+      "requestType": "http",
+      "requestUrl": ""
+    }
+  }
+}

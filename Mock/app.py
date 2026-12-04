@@ -8,9 +8,9 @@ Il expose EXACTEMENT deux endpoints :
 
 Codes HTTP à pouvoir reproduire (section 9) : 200, 400, 401, 403, 503.
 
-Les utilisateurs sont lus depuis la table `utilisateur` de Supabase. Les
-jetons de démonstration sont dérivés de l'identifiant utilisateur et ne sont
-pas stockés en base.
+Les utilisateurs sont lus depuis des fixtures locales (fixtures/users.json),
+chargées en mémoire au démarrage. Les jetons de démonstration sont dérivés de
+l'identifiant utilisateur et ne sont pas stockés.
 
 Lancement :
     pip install -r requirements.txt
@@ -35,11 +35,8 @@ import security
 TOKEN_TTL_SECONDS = 3600   # valeur annoncée dans "expiresIn" (non appliquée ici)
 
 app = Flask(__name__)
-app.config["SUPABASE_URL"] = os.environ.get("SUPABASE_URL")
-app.config["SUPABASE_SECRET_KEY"] = (
-    os.environ.get("SUPABASE_SECRET_KEY")
-    or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
-)
+if os.environ.get("USERS_FIXTURES_PATH"):
+    app.config["USERS_FIXTURES_PATH"] = os.environ["USERS_FIXTURES_PATH"]
 app.json.sort_keys = False       # garde l'ordre des clés du contrat
 app.json.ensure_ascii = False    # UTF-8 : "Inès" reste "Inès"
 db.init_app(app)
@@ -95,8 +92,8 @@ def login():
             and isinstance(password, str) and password != ""):
         return error(400, "AUTH_BAD_REQUEST", "Invalid authentication request")
 
-    # --- Recherche en base + vérification du mot de passe --------------------
-    user = db.find_user_by_email(email.strip())            # requête SQL (db.py)
+    # --- Recherche dans les fixtures + vérification du mot de passe --------------------
+    user = db.find_user_by_email(email.strip())            # fixtures locales (db.py)
     stored_hash = user["passwordHash"] if user else DUMMY_HASH
     password_ok = security.verify_password(password, stored_hash)
 
@@ -127,14 +124,14 @@ def me():
     scheme, _, token = header.partition(" ")
     token = token.strip()
 
-    # --- 401 : jeton absent, mal formé ou inconnu en base (5.3) --------------
+    # --- 401 : jeton absent, mal formé ou inconnu (5.3) --------------
     user = db.find_user_by_token(token) if (scheme.lower() == "bearer" and token) else None
     if user is None:
         return error(401, "AUTH_INVALID_TOKEN", "Invalid or missing access token")
 
     # --- 403 : compte devenu non autorisé (5.3) ------------------------------
-    # L'état est relu en base À CHAQUE appel : si un compte passe à DISABLED
-    # (ex. UPDATE users SET accountStatus='DISABLED' ...), son jeton existant
+    # L'état est relu dans les fixtures À CHAQUE appel : si un compte passe à DISABLED
+    # (ex. account_status modifié dans fixtures/users.json puis redémarrage), son jeton existant
     # est immédiatement refusé. Idéal pour démontrer le cas en recette.
     if user["accountStatus"] == "DISABLED":
         return error(403, "AUTH_ACCOUNT_DISABLED", "Account is disabled")
@@ -178,13 +175,13 @@ def set_outage_state():
 
 
 # ---------------------------------------------------------------------------
-# 6. ERREURS INATTENDUES (dont les pannes Supabase)
+# 6. ERREURS INATTENDUES (fixtures illisibles, bug...)
 # ---------------------------------------------------------------------------
 @app.errorhandler(Exception)
 def unexpected_error(exc):
     if isinstance(exc, HTTPException):       # 404, 405... : comportement normal
         return exc
-    # Erreur Supabase, bug, etc. : détail dans les logs serveur uniquement,
+    # Erreur inattendue, : détail dans les logs serveur uniquement,
     # le client reçoit seulement le 503 du contrat (section 6 : pas de trace).
     app.logger.exception("Unexpected error")
     return service_unavailable()
