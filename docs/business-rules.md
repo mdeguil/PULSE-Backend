@@ -82,8 +82,8 @@ stateDiagram-v2
 | RG-ADM-01 | The admin area is reserved to `FUNCTIONAL_ADMIN`. | `AdminChallengeController` (`@RequiresRole(FUNCTIONAL_ADMIN)`) |
 | RG-ADM-02 | Creating and modifying challenges is the admin priority (MUST). | `AdminChallengeService` |
 | RG-ADM-03 | A challenge requires title, category, description, period, target, unit and a **consistent** status. | `AdminChallengeRequest` + `AdminChallengeService.checkConsistency` |
-| RG-ADM-04 | Content management is SHOULD. Types: `ARTICLE`, `FICHE`, `CONSEIL`; statuses `DRAFT`, `PUBLISHED`. | `TypeContenu`, `StatutContenu` enums |
-| RG-ADM-05 | A `DRAFT` content is not considered published. | — |
+| RG-ADM-04 | Content management is SHOULD. Types: `ARTICLE`, `FICHE`, `CONSEIL`; statuses `DRAFT`, `PUBLISHED`. | `TypeContenu`, `StatutContenu` enums; `AdminContentService` (`/api/v1/admin/contents`) |
+| RG-ADM-05 | A `DRAFT` content is not considered published. | `AdminContentService` (`publishedAt` null while `DRAFT`) |
 | RG-ADM-06 | Administration must not offer any generic access to browse users' personal data. | `AdminChallengeResponse` (no participant data) |
 
 "Consistent" (RG-ADM-03, ACC-ADM-05) is interpreted as at least: `startDate <= endDate`, `targetValue > 0`,
