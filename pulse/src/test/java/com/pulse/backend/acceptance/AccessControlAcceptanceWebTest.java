@@ -83,7 +83,8 @@ class AccessControlAcceptanceWebTest extends AcceptanceWebTestBase {
 
     @ParameterizedTest(name = "{0} {1}")
     @CsvSource({"GET, /api/v1/me/goals", "GET, /api/v1/me/goals/goal-001", "GET, /api/v1/me/preferences",
-            "GET, /api/v1/me/metrics", "GET, /api/v1/me/participations", "GET, /api/v1/challenges",
+            "GET, /api/v1/me/metrics", "GET, /api/v1/me/progress", "GET, /api/v1/me/participations",
+            "GET, /api/v1/challenges",
             "POST, /api/v1/challenges/chl-005/join"})
     @DisplayName("CT-ADM-07 – Léa (FUNCTIONAL_ADMIN) never reaches personal data")
     void adminOnPersonalData(String method, String url) throws Exception {
@@ -131,6 +132,16 @@ class AccessControlAcceptanceWebTest extends AcceptanceWebTestBase {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"))
                 .andExpect(jsonPath("$.message").value("Goal not found"));
+    }
+
+    @Test
+    @DisplayName("CT-PROG-05 – asking for Samira's summary only reads Alex's")
+    void summaryOfAnotherUser() throws Exception {
+        mockMvc.perform(get("/api/v1/me/progress").param("userId", "usr-10028")
+                        .header(HttpHeaders.AUTHORIZATION, ALEX_TOKEN))
+                .andExpect(status().isOk());
+        verify(progressService).get(ALEX_ID);
+        verifyNoMoreInteractions(progressService);
     }
 
     @Test

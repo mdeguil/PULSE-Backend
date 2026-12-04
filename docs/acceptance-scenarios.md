@@ -32,11 +32,11 @@ with the HAC-DATA-001 records of `testdata/HacData` (copied from `db/pulse.sql`)
 
 | Cases | Test class | Level |
 |---|---|---|
-| CT-PREF-01/02/03, CT-PROG-01 (metrics part)/03/04 | `ProgressAndPreferenceAcceptanceTest` | service |
+| CT-PREF-01/02/03, CT-PROG-01/02/03/04/06 | `ProgressAndPreferenceAcceptanceTest` | service |
 | CT-GOAL-01/02/06/07/09/10/11/12/13 | `GoalAcceptanceTest` | service |
 | CT-CHAL-01/02/03/04/05/06/07/08/09/10/11/12 | `ChallengeAcceptanceTest` | service |
 | CT-ADM-01/02/04/05/06/07/09/10 | `AdminAcceptanceTest` | service |
-| CT-AUTH-09/10/11, CT-ADM-07, CT-PREF-06/07, CT-GOAL-05/13, CT-PROG-05 | `AccessControlAcceptanceWebTest` | web (real `AuthInterceptor`) |
+| CT-AUTH-09/10/11, CT-ADM-07, CT-PREF-06/07, CT-GOAL-05/13, CT-PROG-05 (metrics and summary) | `AccessControlAcceptanceWebTest` | web (real `AuthInterceptor`) |
 | CT-PREF-05, CT-GOAL-03/04/08, CT-ADM-03/04 | `ValidationAcceptanceWebTest` | web |
 | CT-CHAL-04/05/06/09, CT-SEC-02 | `ChallengeAndErrorAcceptanceWebTest` | web |
 | CT-ADM-08/11 | `AdminContentControllerWebTest`, `AdminContentServiceTest` | web / service |
@@ -47,9 +47,7 @@ Not automated in the backend, to run by hand during the campaign:
 - **Auth simulator** (`Mock/`): CT-AUTH-01 to 06, 08, 12 — login, credentials and the 503 trigger belong to the simulator;
   CT-AUTH-14 and CT-QUAL-01 are code reviews.
 - **Front end**: screens, badges, empty states and responsive layout — CT-PREF-04, CT-GOAL-14, CT-CHAL-02 (display
-  part), CT-PROG-06, CT-GEN-02/04, CT-SEC-04.
-- **Progress summary** CT-PROG-01 (2 active goals, 1 active challenge) and CT-PROG-02: they need
-  `GET /api/v1/me/progress`, not implemented yet; only the metrics part is tested.
+  part), CT-PROG-06 (screens; the API side is tested), CT-GEN-02/04, CT-SEC-04.
 - **Environment and repository**: CT-GEN-01/03, CT-SEC-01/03.
 
 ## Blocking conditions

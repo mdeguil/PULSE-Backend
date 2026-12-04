@@ -120,6 +120,11 @@ public final class HacData {
                 StatutParticipation.ACTIVE);
     }
 
+    public static Participation part006(Challenge chl002) {
+        return new Participation("part-006", chl002, ALEX_ID, LocalDateTime.of(2026, 2, 11, 0, 0), 1.7,
+                StatutParticipation.LEFT);
+    }
+
     public static Participation part007(Challenge chl004) {
         return new Participation("part-007", chl004, ALEX_ID, LocalDateTime.of(2026, 1, 12, 0, 0), 2,
                 StatutParticipation.COMPLETED);
