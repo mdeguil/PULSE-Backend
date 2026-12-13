@@ -1,250 +1,340 @@
 # PULSE Backend
 
-PULSE est un backend Java Spring Boot qui relaie actuellement l'authentification
-vers une API Flask de démonstration. Cette API consulte Supabase. Les deux
-services se démarrent séparément : le Compose de ce dépôt lance uniquement
-l'API Flask; le backend Java se lance depuis `pulse`.
+API REST Spring Boot de **PULSE V1 – Coach & Challenges** (HealthAI Coach, MSPR TPRE501) : préférences,
+objectifs, défis, participations, progression et administration. Base path : `/api/v1`.
 
-> **Important — usage de démonstration :** l'API Flask génère des jetons
-> déterministes `demo-token-<userId>`. Bien que la réponse annonce
-> `expiresIn: 3600`, l'expiration n'est pas appliquée. Ce mécanisme n'est pas
-> destiné à sécuriser un service en production.
+L'authentification est déléguée à un service externe. En local, ce service est simulé par la **Mock API**
+Flask (`Mock/`) : PULSE l'appelle pour la connexion (`/api/v1/auth/login`) et pour vérifier le jeton Bearer
+à chaque requête. Les données métier sont dans une base **PostgreSQL**.
+
+> **Usage de démonstration uniquement** : la Mock API génère des jetons déterministes `demo-token-<userId>`
+> dont l'expiration n'est pas appliquée.
+
+## Sommaire
+
+- [Contenu du dépôt](#contenu-du-dépôt)
+- [Prérequis](#prérequis)
+- [Démarrage rapide](#démarrage-rapide)
+- [Relancer les services](#relancer-les-services)
+- [Vérifier que tout fonctionne](#vérifier-que-tout-fonctionne)
+- [Routes de l'API](#routes-de-lapi)
+- [Lancer les tests](#lancer-les-tests)
+- [Dépannage](#dépannage)
+- [Documentation complémentaire](#documentation-complémentaire)
 
 ## Contenu du dépôt
 
 | Dossier | Rôle |
 |---|---|
-| `Mock/` | API d'authentification Flask, accès à la table Supabase `utilisateur`, tests et configuration Docker |
-| `pulse/` | Backend Spring Boot, relais HTTP des routes d'authentification et entités du domaine |
-| `docs/` | Documentation fonctionnelle, conventions d'API, règles métier, modèle de données et scénarios d'acceptation |
-
-Le backend PULSE expose actuellement les routes d'authentification décrites
-ci-dessous. Les entités du domaine sont présentes, mais les autres routes métier
-décrites dans la documentation ne sont pas encore implémentées.
+| `pulse/` | Backend Spring Boot (Java 17+, Maven Wrapper) |
+| `Mock/` | Mock API d'authentification (Flask), utilisateurs de démo dans `Mock/fixtures/users.json` |
+| `db/` | Création de la base + jeu de données HAC-DATA-001 (`pulse.sql` en local, `pulse-supabase.sql` pour Supabase) |
+| `bruno/` | Collection [Bruno](https://www.usebruno.com/) pour tester l'API |
+| `docs/` | Règles métier, modèle de données, conventions d'API, scénarios d'acceptation, décisions |
 
 ## Prérequis
 
-- **Git**, pour obtenir le dépôt.
-- **Docker Desktop** avec Docker Compose v2, pour démarrer la Mock API dans un conteneur.
-- **Java JDK 17 ou supérieur**, pour exécuter PULSE. Le Maven Wrapper inclus télécharge Maven si nécessaire.
-- **Python 3.12 recommandé**, uniquement pour lancer la Mock API ou ses tests hors Docker.
-- Un projet Supabase avec la table `public.utilisateur` déjà créée et renseignée.
-- Un accès réseau à Supabase. Le premier lancement peut aussi nécessiter un accès Internet pour télécharger les dépendances.
+| Outil | Version | Vérifier avec |
+|---|---|---|
+| Docker + Docker Compose v2 | récente | `docker --version` et `docker compose version` |
+| Java JDK | 17 ou plus | `java -version` |
+| Git | récente | `git --version` |
 
-Vérifier les outils dans PowerShell :
+Maven n'est pas nécessaire : le wrapper `mvnw` le télécharge au premier lancement (accès Internet requis).
+
+**macOS**
+
+```bash
+brew install --cask docker      # puis lancer Docker Desktop une première fois
+brew install openjdk@17
+```
+
+**Ubuntu**
+
+```bash
+sudo apt update
+sudo apt install -y openjdk-17-jdk docker.io docker-compose-v2
+sudo usermod -aG docker $USER   # puis se déconnecter / reconnecter pour utiliser docker sans sudo
+```
+
+**Windows (PowerShell)**
 
 ```powershell
-git --version
-docker --version
-docker compose version
-java -version
-py -3.12 --version
+winget install Docker.DockerDesktop
+winget install EclipseAdoptium.Temurin.17.JDK
+# Fermer puis rouvrir le terminal, et lancer Docker Desktop
 ```
 
-Node.js n'est pas nécessaire pour démarrer ces deux services.
+## Démarrage rapide
 
-## Installation et configuration
+Trois services tournent en local :
 
-Cloner le dépôt, puis se placer à sa racine :
+| Service | Adresse | Lancé par |
+|---|---|---|
+| Mock API d'authentification | `http://localhost:5001` | Docker Compose |
+| PostgreSQL | `localhost:5433` | Docker |
+| Backend PULSE | `http://localhost:8080` | `mvnw spring-boot:run` |
 
-```powershell
-git clone https://github.com/mdeguil/PULSE-Backend.git
-Set-Location .\PULSE-Backend
+> Les ports 5001 et 5433 évitent les conflits courants : sur macOS, le port 5000 est pris par AirPlay, et
+> le port 5432 est souvent pris par un PostgreSQL déjà installé (Postgres.app, service système…).
+
+Toutes les commandes se lancent **depuis la racine du dépôt** (`PULSE-Backend`), sauf mention contraire.
+Docker Desktop doit être démarré.
+
+### 1. Démarrer la Mock API d'authentification
+
+macOS / Ubuntu :
+
+```bash
+API_PORT=5001 docker compose -f Mock/docker/docker-compose.yml up --build -d
 ```
 
-Créer le fichier **non versionné** `Mock/.env` avec les identifiants du projet
-Supabase :
-
-```dotenv
-SUPABASE_URL=https://<project-ref>.supabase.co
-SUPABASE_SECRET_KEY=<server-secret-key>
-```
-
-La variable `SUPABASE_SERVICE_ROLE_KEY` est acceptée à la place de
-`SUPABASE_SECRET_KEY`. La clé doit être une clé serveur secrète, jamais une clé
-publishable/anon. Ne pas partager ni committer le fichier `.env`.
-
-La Mock API lit uniquement les colonnes suivantes de la table existante
-`public.utilisateur` :
-
-`user_id`, `email`, `password_hash`, `display_name`, `role`, `account_status`
-
-Elle ne crée ni ne modifie de table ou de colonne. Les mots de passe stockés
-doivent être des hachages PBKDF2 au format attendu par l'API; ils ne sont pas
-stockés en clair.
-
-## Démarrer l'API d'authentification
-
-Depuis la racine du dépôt, construire et démarrer **uniquement** la Mock API :
-
-```powershell
-docker compose -f Mock/docker/docker-compose.yml up --build -d
-```
-
-Par défaut, elle est accessible depuis la machine sur
-`http://localhost:5000`. Pour consulter ses logs et son état :
-
-```powershell
-docker compose -f Mock/docker/docker-compose.yml ps
-docker compose -f Mock/docker/docker-compose.yml logs -f mock-auth-api
-Invoke-RestMethod http://localhost:5000/simulator/unavailable
-```
-
-La dernière commande appelle une route de diagnostic qui doit retourner l'état
-de simulation, par exemple `enabled: False`. Elle confirme que le serveur HTTP
-répond, mais ne vérifie pas à elle seule l'accès à Supabase.
-
-Pour publier l'API sur un autre port hôte, définir `API_PORT` avant le
-démarrage. L'API continuera d'écouter sur le port 5000 à l'intérieur du
-conteneur :
+Windows (PowerShell) :
 
 ```powershell
 $env:API_PORT = "5001"
 docker compose -f Mock/docker/docker-compose.yml up --build -d
 ```
 
-Dans cet exemple, son URL depuis la machine devient
-`http://localhost:5001`. Pour arrêter le conteneur :
+Les utilisateurs sont lus dans `Mock/fixtures/users.json` (mots de passe hachés). Les mots de passe de démo
+ne sont pas dans le dépôt : ils sont dans `Mock/fixtures/demo-passwords.local.txt` (ignoré par Git),
+à récupérer auprès de l'équipe. Après une modification de `users.json`, relancer la commande ci-dessus
+(`--build` reconstruit l'image).
 
-```powershell
-docker compose -f Mock/docker/docker-compose.yml down
+### 2. Créer la base PostgreSQL et charger les données
+
+Choisir un mot de passe pour l'utilisateur `postgres` et le reporter à l'étape 3. Ces commandes sont
+identiques sur les trois systèmes :
+
+```bash
+docker run -d --name pulse-db -e POSTGRES_PASSWORD=<mot_de_passe> -p 5433:5432 postgres:16
+docker cp db/pulse.sql pulse-db:/pulse.sql
+docker exec pulse-db psql -U postgres -f /pulse.sql
 ```
 
-### Lancer la Mock API directement avec Python
+Si la dernière commande échoue juste après la création du conteneur (`the database system is starting up`),
+attendre quelques secondes et la relancer. Le résultat se termine par un tableau des 6 tables avec leur nombre
+de lignes.
 
-Cette option est utile pour le développement sans Docker. Depuis la racine du
-dépôt :
+> `db/pulse.sql` **supprime puis recrée** la base `pulse` : relancer les deux dernières commandes remet les
+> données de démo à zéro. Arrêter le backend avant (le script échoue si une connexion est ouverte).
 
-```powershell
-Set-Location .\Mock
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python app.py
+### 3. Configurer le backend
+
+Créer le fichier `pulse/.env` (non versionné) à partir du modèle :
+
+macOS / Ubuntu :
+
+```bash
+cp pulse/.env.example pulse/.env
 ```
 
-Le serveur de développement Flask écoute sur `http://localhost:5000`. Le
-fichier `Mock/.env` est chargé automatiquement. Pour quitter, utiliser
-`Ctrl+C`.
-
-## Démarrer le backend PULSE
-
-Lancer cette étape dans un terminal PowerShell séparé, une fois la Mock API
-démarrée. Depuis la racine du dépôt :
+Windows (PowerShell) :
 
 ```powershell
-$env:PULSE_AUTH_API_BASE_URL = "http://localhost:5000"
-Set-Location .\pulse
+Copy-Item pulse/.env.example pulse/.env
+```
+
+Ouvrir `pulse/.env` dans un éditeur et vérifier que ces clés ont ces valeurs (modifier celles qui existent,
+ajouter celles qui manquent) :
+
+```dotenv
+DB_HOST=localhost
+DB_PORT=5433
+DB_NAME=pulse
+DB_USERNAME=postgres
+DB_PASSWORD=<mot_de_passe choisi à l'étape 2>
+
+# Service d'authentification (Mock API de l'étape 1)
+AUTH_BASE_URL=http://localhost:5001
+pulse.auth-api.base-url=http://localhost:5001
+```
+
+Les deux dernières lignes sont **obligatoires** : `AUTH_BASE_URL` sert à vérifier le jeton à chaque requête
+(sa valeur par défaut, `http://localhost:8081`, ne correspond pas à la Mock API) et `pulse.auth-api.base-url`
+sert au relais de `/api/v1/auth/**` (sans valeur, le backend ne démarre pas). Les clés `SUPABASE_*` ne
+servent pas en local.
+
+### 4. Démarrer le backend
+
+Depuis le dossier `pulse` :
+
+macOS / Ubuntu :
+
+```bash
+cd pulse
+sh ./mvnw spring-boot:run
+```
+
+Windows (PowerShell) :
+
+```powershell
+cd pulse
 .\mvnw.cmd spring-boot:run
 ```
 
-`PULSE_AUTH_API_BASE_URL` désigne l'URL de base de l'API Flask, sans ajouter
-`/api/v1/auth`. Sa valeur par défaut est `http://localhost:5000`; adaptez-la si
-vous avez changé `API_PORT` ou si l'API est déployée ailleurs. Lorsque PULSE
-tourne dans un conteneur séparé, `localhost` désigne ce conteneur : configurez
-alors une adresse joignable depuis celui-ci, par exemple
-`http://host.docker.internal:5000` sous Docker Desktop.
+Le backend est prêt quand le terminal affiche `Started PulseBackendApplication`. Le laisser ouvert ;
+`Ctrl + C` pour l'arrêter.
 
-Le backend écoute par défaut sur `http://localhost:8080`. Le client de
-l'application doit appeler PULSE, et non l'API Flask directement.
+Le frontend (dépôt `PULSE-Frontend`) se lance ensuite avec `npm run dev` : voir son README.
 
-### Vérifier une connexion
+## Relancer les services
 
-Remplacer les valeurs d'exemple par l'adresse et le mot de passe d'un
-utilisateur existant dans Supabase :
+Une fois l'installation faite, après un redémarrage de la machine :
 
-```powershell
-$body = @{
-    email = "utilisateur@example.com"
-    password = "<mot-de-passe>"
-} | ConvertTo-Json
+macOS / Ubuntu :
 
-$session = Invoke-RestMethod `
-    -Uri "http://localhost:8080/api/v1/auth/login" `
-    -Method Post `
-    -ContentType "application/json" `
-    -Body $body
-
-$session
+```bash
+docker start pulse-db
+API_PORT=5001 docker compose -f Mock/docker/docker-compose.yml up -d
+cd pulse && sh ./mvnw spring-boot:run
 ```
 
-La réponse de succès contient notamment `userId`, `role`, `accessToken`,
-`tokenType` et `expiresIn`. Réutiliser le jeton pour vérifier l'identité :
+Windows (PowerShell) :
 
 ```powershell
-Invoke-RestMethod `
-    -Uri "http://localhost:8080/api/v1/auth/me" `
-    -Headers @{ Authorization = "Bearer $($session.accessToken)" }
+docker start pulse-db
+$env:API_PORT = "5001"
+docker compose -f Mock/docker/docker-compose.yml up -d
+cd pulse; .\mvnw.cmd spring-boot:run
 ```
 
-Pour arrêter PULSE en mode développement, utiliser `Ctrl+C` dans son terminal.
+Pour tout arrêter : `Ctrl + C` dans le terminal du backend, puis :
 
-## Routes disponibles
+```bash
+docker compose -f Mock/docker/docker-compose.yml down
+docker stop pulse-db
+```
 
-Les mêmes routes sont exposées par la Mock API et relayées par PULSE.
-En utilisation normale, les clients appellent l'adresse de PULSE :
+## Vérifier que tout fonctionne
+
+- Documentation interactive (Swagger UI) : <http://localhost:8080/api/docs> — bouton *Authorize* avec
+  l'`accessToken` obtenu à la connexion.
+- Sans jeton, `http://localhost:8080/api/v1/me` doit répondre `401` avec `{"code":"AUTH_INVALID_TOKEN",...}`.
+- Collection Bruno : voir `bruno/README.md` (régler `mockBaseUrl` sur le port 5001).
+
+Tester une connexion (remplacer le mot de passe) :
+
+macOS / Ubuntu :
+
+```bash
+curl -s -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"alex.martin@demo.healthaicoach.fr","password":"<mot_de_passe>"}'
+```
+
+Windows (PowerShell) :
+
+```powershell
+$body = @{ email = "alex.martin@demo.healthaicoach.fr"; password = "<mot_de_passe>" } | ConvertTo-Json
+Invoke-RestMethod -Uri http://localhost:8080/api/v1/auth/login -Method Post -ContentType "application/json" -Body $body
+```
+
+Comptes de démo (`Mock/fixtures/users.json`) :
+
+| E-mail | Rôle | Statut |
+|---|---|---|
+| `alex.martin@demo.healthaicoach.fr` | `USER` | `ACTIVE` |
+| `samira.benali@demo.healthaicoach.fr` | `USER` | `ACTIVE` |
+| `thomas.roy@demo.healthaicoach.fr` | `USER` | `DISABLED` |
+| `chloe.nguyen@demo.healthaicoach.fr` | `USER` | `ACTIVE` |
+| `mehdi.laurent@demo.healthaicoach.fr` | `USER` | `ACTIVE` |
+| `lea.bernard@demo.healthaicoach.fr` | `FUNCTIONAL_ADMIN` | `ACTIVE` |
+
+### Simuler une panne du service d'authentification (503)
+
+macOS / Ubuntu :
+
+```bash
+curl -X POST http://localhost:5001/simulator/unavailable -H "Content-Type: application/json" -d '{"enabled": true}'
+```
+
+Windows (PowerShell) :
+
+```powershell
+Invoke-RestMethod -Uri http://localhost:5001/simulator/unavailable -Method Post -ContentType "application/json" -Body '{"enabled": true}'
+```
+
+Remettre `false` pour rétablir le service.
+
+## Routes de l'API
+
+Toutes les routes sauf `/api/v1/auth/**` exigent `Authorization: Bearer <accessToken>`. L'utilisateur courant
+vient toujours du jeton, jamais de la requête. Détail complet : `docs/api-conventions.md` et Swagger UI.
 
 | Méthode | Route | Rôle |
 |---|---|---|
-| `POST` | `/api/v1/auth/login` | Transmet `email` et `password`; retourne l'identité et le jeton |
-| `GET` | `/api/v1/auth/me` | Vérifie `Authorization: Bearer <accessToken>` et retourne l'identité |
+| `POST` | `/api/v1/auth/login` | public (relais vers la Mock API) |
+| `GET` | `/api/v1/auth/me` | public (relais vers la Mock API) |
+| `GET` | `/api/v1/me` | `USER`, `FUNCTIONAL_ADMIN` |
+| `GET`, `PUT` | `/api/v1/me/preferences` | `USER` |
+| `GET`, `POST` | `/api/v1/me/goals` | `USER` |
+| `GET`, `PUT` | `/api/v1/me/goals/{goalId}` | `USER` |
+| `PUT` | `/api/v1/me/goals/{goalId}/progress` | `USER` |
+| `POST` | `/api/v1/me/goals/{goalId}/suspend`, `/close` | `USER` |
+| `GET` | `/api/v1/challenges`, `/api/v1/challenges/{challengeId}` | `USER` |
+| `POST` | `/api/v1/challenges/{challengeId}/join`, `/leave` | `USER` |
+| `GET` | `/api/v1/me/participations`, `/api/v1/me/metrics`, `/api/v1/me/progress` | `USER` |
+| `GET`, `POST` | `/api/v1/admin/challenges` | `FUNCTIONAL_ADMIN` |
+| `GET`, `PUT` | `/api/v1/admin/challenges/{challengeId}` | `FUNCTIONAL_ADMIN` |
+| `GET`, `POST` | `/api/v1/admin/contents` | `FUNCTIONAL_ADMIN` |
+| `PUT` | `/api/v1/admin/contents/{contentId}` | `FUNCTIONAL_ADMIN` |
 
-Les réponses attendues par le contrat incluent `200`, `400`, `401`, `403` et
-`503`. PULSE relaie le statut et le corps JSON de la Mock API. Si PULSE ne peut
-pas joindre cette API, il retourne `503 AUTH_SERVICE_UNAVAILABLE`.
-
-La Mock API propose aussi des outils de simulation, hors routes d'authentification :
-
-- `GET /simulator/unavailable` : lit l'état de simulation.
-- `POST /simulator/unavailable` avec `{"enabled": true}` ou `false` : active ou désactive l'indisponibilité.
-- L'en-tête `X-Simulate-Unavailable: true` simule une panne pour un appel d'authentification.
-- La variable `SIMULATE_UNAVAILABLE=true` active la panne au démarrage.
+Erreurs : toujours `{ "code": "...", "message": "..." }` (`401`, `403`, `404`, `409`, `503`…).
 
 ## Lancer les tests
 
-Les tests Python de `Mock` utilisent un faux client Supabase en mémoire. Ils
-ne requièrent pas d'identifiants Supabase et ne vérifient pas la connexion au
-projet réel :
+Tests Java, depuis `pulse` :
+
+```bash
+sh ./mvnw test        # macOS / Ubuntu
+```
 
 ```powershell
-# Depuis la racine du dépôt
-Set-Location .\Mock
-python -m pip install -r requirements.txt
+.\mvnw.cmd test       # Windows
+```
+
+Tests de la Mock API (faux client en mémoire, aucune configuration), depuis `Mock` :
+
+macOS / Ubuntu :
+
+```bash
+cd Mock
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 python -m pytest -q
 ```
 
-Les tests Java vérifient le relais HTTP avec des réponses simulées. Les lancer
-depuis la racine du dépôt, dans un nouveau terminal :
+Windows (PowerShell) :
 
 ```powershell
-Set-Location .\pulse
-.\mvnw.cmd test
+cd Mock
+py -3.12 -m venv .venv; .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m pytest -q
 ```
-
-Une connexion réelle doit être vérifiée en démarrant les services et en
-effectuant un appel de connexion avec un utilisateur existant dans Supabase.
 
 ## Dépannage
 
-| Symptôme | Vérifications et solution |
+| Symptôme | Solution |
 |---|---|
-| `docker compose` ne répond pas ou indique que le daemon est inaccessible | Démarrer Docker Desktop, attendre qu'il soit prêt, puis vérifier `docker info` et `docker compose version`. |
-| Compose indique que `Mock/.env` est introuvable | Créer `Mock/.env` à la racine du dossier `Mock`, avec `SUPABASE_URL` et `SUPABASE_SECRET_KEY` (ou `SUPABASE_SERVICE_ROLE_KEY`). Relancer la commande Compose depuis la racine du dépôt. |
-| La Mock API ne démarre pas | Vérifier `docker compose -f Mock/docker/docker-compose.yml ps`, puis lire `docker compose -f Mock/docker/docker-compose.yml logs --tail 100 mock-auth-api`. Vérifier que les deux variables Supabase sont définies ensemble. |
-| `localhost:5000` refuse la connexion | Vérifier que le conteneur est démarré avec `docker compose ... ps`. Si le port hôte 5000 est déjà pris, choisir un autre `API_PORT` et utiliser ce même port dans `PULSE_AUTH_API_BASE_URL`. |
-| PULSE ne démarre pas car le port 8080 est occupé | Fermer le service qui utilise ce port ou définir `$env:SERVER_PORT = "8081"` avant `.\mvnw.cmd spring-boot:run`, puis appeler PULSE sur `http://localhost:8081`. |
-| La réponse est `503 AUTH_SERVICE_UNAVAILABLE` | Lire les logs de la Mock API. Vérifier l'URL Supabase, la clé serveur, la connectivité réseau, ainsi que l'existence de la table et des colonnes attendues. Pour le `503` émis par PULSE, vérifier aussi `PULSE_AUTH_API_BASE_URL`. |
-| La réponse est `401 AUTH_INVALID_CREDENTIALS` | Vérifier l'adresse et le mot de passe d'un compte existant. L'adresse est recherchée sans tenir compte de la casse; un email inconnu et un mauvais mot de passe ont volontairement la même réponse. |
-| La réponse est `401 AUTH_INVALID_TOKEN` | Envoyer le jeton complet reçu à la connexion avec le schéma `Bearer`, dans l'en-tête `Authorization`. |
-| La réponse est `403 AUTH_ACCOUNT_DISABLED` | Le compte est désactivé dans la table `utilisateur`; seules les personnes responsables des données peuvent corriger son statut. |
-| La réponse est `400 AUTH_BAD_REQUEST` | Envoyer un corps JSON avec les deux chaînes `email` et `password` et `Content-Type: application/json`. |
-| PULSE ne rejoint pas la Mock API | Si PULSE s'exécute sur l'hôte, utiliser `http://localhost:5000` (ou le port configuré). Depuis un autre conteneur, ne pas utiliser `localhost`; configurer une adresse accessible depuis ce conteneur. |
-| `mvnw.cmd` échoue ou Java n'est pas détecté | Vérifier `java -version` et que le JDK 17+ est installé et accessible dans `PATH`/`JAVA_HOME`. Le wrapper peut nécessiter Internet lors du premier lancement pour télécharger Maven et les dépendances. |
-| Les tests passent mais la vraie connexion échoue | Les tests ne contactent pas Supabase ni l'API déployée. Vérifier les variables d'environnement et tester manuellement l'endpoint de connexion avec un utilisateur existant. |
+| `failed to connect to the docker API` / daemon inaccessible | Docker Desktop n'est pas démarré (Ubuntu : `sudo systemctl start docker`). Attendre qu'il soit prêt et relancer. |
+| `permission denied` sur `docker` (Ubuntu) | Ajouter l'utilisateur au groupe `docker` (voir Prérequis) et se reconnecter, ou préfixer par `sudo`. |
+| `port is already allocated` | Le port est pris : choisir un autre port (`-p 5434:5432` / `API_PORT=5002`) et reporter la valeur dans `pulse/.env`. |
+| `zsh: permission denied: ./mvnw` | Lancer `sh ./mvnw ...` (ou `chmod +x mvnw` une fois). |
+| `Postgres.app rejected "trust" authentication` ou `password authentication failed` | Le backend tombe sur un autre PostgreSQL : vérifier `DB_PORT=5433` et `DB_PASSWORD` dans `pulse/.env`. |
+| `Schema-validation: missing table` | La base n'a pas été chargée : refaire les commandes `docker cp` / `docker exec` de l'étape 2. |
+| `Could not resolve placeholder 'pulse.auth-api.base-url'` | Ajouter `pulse.auth-api.base-url=http://localhost:5001` dans `pulse/.env`. |
+| Toutes les routes répondent `503 AUTH_SERVICE_UNAVAILABLE` | La Mock API est arrêtée ou injoignable : `docker compose -f Mock/docker/docker-compose.yml ps`, et vérifier `AUTH_BASE_URL` / `pulse.auth-api.base-url`. |
+| `401 AUTH_INVALID_CREDENTIALS` | E-mail ou mot de passe incorrect (même réponse dans les deux cas, volontairement). |
+| `403 AUTH_ACCOUNT_DISABLED` | Compte `DISABLED` dans `Mock/fixtures/users.json` (cas de Thomas Roy). |
+| `403 ACCESS_DENIED` | Rôle insuffisant : routes `/admin` réservées à `FUNCTIONAL_ADMIN`, routes personnelles réservées à `USER`. |
+| Le port 8080 est occupé | Ajouter `SERVER_PORT=8081` dans `pulse/.env`, et adapter `API_PROXY_TARGET` dans le `.env` du frontend. |
 
 ## Documentation complémentaire
 
+- [Index de la documentation fonctionnelle et technique](docs/README.md)
+- [Contrat du service d'authentification](docs/auth-simulator.md)
 - [Guide de la Mock API](Mock/README.md)
 - [Communication d'authentification côté PULSE](pulse/README.md)
-- [Index de la documentation fonctionnelle et technique](docs/README.md)
-- [Contrat du simulateur d'authentification](docs/auth-simulator.md)
+- [Base de données](docs/database.md)

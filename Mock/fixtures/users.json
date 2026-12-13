@@ -2,7 +2,7 @@
   {
     "user_id": "usr-10027",
     "email": "alex.martin@demo.healthaicoach.fr",
-    "password_hash": "pbkdf2_sha256$100000$4a00e89402406da9de2ea9db64179c73$37dda6067df4f134b3e2143227f92f9b76e2ca040e19767fc46caaa84f48a0ac",
+    "password_hash": "pbkdf2_sha256$100000$c7c53837eecdd5c13991a1f68b2d134e$21149ed2570c321ab39af0877c5df831ac09fb44f2fe5790e0650d6134a44b4f",
     "display_name": "Alex Martin",
     "role": "USER",
     "account_status": "ACTIVE"
@@ -10,7 +10,7 @@
   {
     "user_id": "usr-10028",
     "email": "samira.benali@demo.healthaicoach.fr",
-    "password_hash": "pbkdf2_sha256$100000$dbea0b8cf56a1c51b380363378d488ab$e3a6c127a6d33c6a8b11bea10c056ca0826795e9ea9bdca1b6dc979a63aea893",
+    "password_hash": "pbkdf2_sha256$100000$b69c8092283d42fa6ff095a91c9b0d90$f009089638ed2ef6a5eb62bbdb0df5ebfc755e6e58d9d92c18be2559b1c319ff",
     "display_name": "Samira Benali",
     "role": "USER",
     "account_status": "ACTIVE"
@@ -18,7 +18,7 @@
   {
     "user_id": "usr-10029",
     "email": "thomas.roy@demo.healthaicoach.fr",
-    "password_hash": "pbkdf2_sha256$100000$935405cabccf814648b69d3598e1a5b1$47334abcfa5af046ee0a444fcdeeaf7cd6a6a7470f969009ce0fbfee8ae47710",
+    "password_hash": "pbkdf2_sha256$100000$74afa625749d3155978be817823c96e9$02f3fc8045ae57bd3ce0f2313fb5754cf924e6b4ce097631c40bd365967b85f5",
     "display_name": "Thomas Roy",
     "role": "USER",
     "account_status": "DISABLED"
@@ -26,7 +26,7 @@
   {
     "user_id": "usr-10030",
     "email": "chloe.nguyen@demo.healthaicoach.fr",
-    "password_hash": "pbkdf2_sha256$100000$945dee9651541db298e1f19aee96aa33$928d2c0494996774ff3a69f7a33911a65fd2b0e49cae000c5d322ec65b0ddaaa",
+    "password_hash": "pbkdf2_sha256$100000$e60def114c260c8ae6da44ccc1a21d23$cb30b0cc0475451a52fbea5b75ac2440327ccaeb700f6f78e54c10ae4cd3d906",
     "display_name": "Chloé Nguyen",
     "role": "USER",
     "account_status": "ACTIVE"
@@ -34,7 +34,7 @@
   {
     "user_id": "usr-10031",
     "email": "mehdi.laurent@demo.healthaicoach.fr",
-    "password_hash": "pbkdf2_sha256$100000$7039f77ac3266198d622cc6c98faea33$cfa754942276c8670eec854a9b8acf2746e8efdb0e66fba464bf945feaead366",
+    "password_hash": "pbkdf2_sha256$100000$c468373777d304f6d961e6b680535bcc$14fe06e7abc57a0080eb4acc194d6dfe77c7cb552b34b925cf87f852f3a3f94c",
     "display_name": "Mehdi Laurent",
     "role": "USER",
     "account_status": "ACTIVE"
@@ -42,7 +42,7 @@
   {
     "user_id": "adm-10001",
     "email": "lea.bernard@demo.healthaicoach.fr",
-    "password_hash": "pbkdf2_sha256$100000$948c10083c4f8161c02b91b359f2bf46$b4860f4374dcc93426f94e5ccbd8c93e2c69cd9b49ab61a3c88d9213c5541bcb",
+    "password_hash": "pbkdf2_sha256$100000$f509aa0e05bed50f74ca5f7ad07d6ef4$3cbb4738d82d50ecd5675724ece8dfc90411c69c55dfa0d46864576b78855f80",
     "display_name": "Léa Bernard",
     "role": "FUNCTIONAL_ADMIN",
     "account_status": "ACTIVE"
