@@ -101,6 +101,8 @@ ne sont pas dans le dépôt : ils sont dans `Mock/fixtures/demo-passwords.local.
 à récupérer auprès de l'équipe. Après une modification de `users.json`, relancer la commande ci-dessus
 (`--build` reconstruit l'image).
 
+Pour chaque utilisateurs, le mot de passe est : "test"
+
 ### 2. Créer la base PostgreSQL et charger les données
 
 Choisir un mot de passe pour l'utilisateur `postgres` et le reporter à l'étape 3. Ces commandes sont
