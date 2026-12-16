@@ -28,45 +28,23 @@ l'API amont. Le jeton de démonstration est actuellement au format
 
 ## Adresse de l'API amont
 
-L'URL de base est configurée par la propriété Spring
-`pulse.auth-api.base-url`, définie à partir de la variable
-`PULSE_AUTH_API_BASE_URL`. Elle ne doit contenir que l'origine de l'API;
-les chemins `/api/v1/auth/login` et `/api/v1/auth/me` sont ajoutés par le
-client HTTP.
+Deux propriétés désignent l'API d'authentification (origine seule, sans chemin) :
 
-- **Exécution locale hors Docker** : la valeur par défaut est
-  `http://localhost:5000`. La Mock API doit être lancée et accessible sur ce
-  port avant d'essayer de se connecter.
-- **Mock API dans Docker, PULSE sur l'hôte** : utiliser
-  `http://localhost:5000`, qui est la valeur par défaut. Le Compose de la Mock
-  API ne démarre que celle-ci; le backend PULSE doit être lancé séparément.
-- **Déploiement séparé** : définir `PULSE_AUTH_API_BASE_URL` à l'URL de la
-  Mock API joignable depuis l'environnement où tourne PULSE.
+| Propriété | Variable / clé dans `pulse/.env` | Utilisée pour | Valeur par défaut |
+|---|---|---|---|
+| `pulse.auth-api.base-url` | `pulse.auth-api.base-url` (ou variable d'environnement `PULSE_AUTH_API_BASE_URL`) | relais de `/api/v1/auth/login` et `/api/v1/auth/me` | aucune : le backend ne démarre pas sans elle |
+| `pulse.auth.base-url` | `AUTH_BASE_URL` | vérification du jeton Bearer à chaque requête (`AuthInterceptor`) | `http://localhost:8081` |
 
-Dans un conteneur, `localhost` désigne ce même conteneur. Ne pas configurer
-`http://localhost:5000` pour joindre un autre conteneur; utiliser une adresse
-joignable depuis le conteneur, comme `http://host.docker.internal:5000` sous
-Docker Desktop, ou l'adresse réseau configurée pour le déploiement.
+En local, les deux doivent pointer vers la Mock API, par exemple `http://localhost:5001` (voir le README à la
+racine du dépôt).
+
+Dans un conteneur, `localhost` désigne ce même conteneur : utiliser une adresse joignable depuis celui-ci,
+comme `http://host.docker.internal:5001` sous Docker Desktop.
 
 ## Démarrage et vérification
 
-La Mock API peut être démarrée seule avec Docker, depuis la racine du dépôt :
-
-```powershell
-docker compose -f Mock/docker/docker-compose.yml up --build -d
-```
-
-Pour lancer le backend Java séparément, depuis le dossier `pulse` :
-
-```powershell
-$env:PULSE_AUTH_API_BASE_URL = "http://localhost:5000"
-.\mvnw.cmd spring-boot:run
-```
-
-Le client appelle PULSE sur `http://localhost:8080`; la Mock API est
-accessible depuis l'hôte sur `http://localhost:5000`. Pour lancer PULSE dans
-un conteneur séparé, configurez `PULSE_AUTH_API_BASE_URL` vers une adresse
-accessible depuis ce conteneur.
+La procédure complète (Mock API, base PostgreSQL, `.env`, commandes macOS / Ubuntu / Windows) est dans le
+[README à la racine du dépôt](../README.md#démarrage-rapide).
 
 Exemple de connexion au backend :
 
